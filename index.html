@@ -28,6 +28,7 @@ g:hover>.ln,.ln.sl{stroke:var(--ac);stroke-width:2.6}
 .dw{stroke-dasharray:1;animation:dr .7s ease both}
 #tmp{fill:none;stroke:var(--ac);stroke-width:2;stroke-dasharray:6 5;stroke-linecap:round}
 .card{position:absolute;background:var(--card);border-radius:10px;box-shadow:var(--sh);cursor:default;transition:box-shadow .2s,transform .25s var(--sp)}
+.lt{box-shadow:none;transition:none;background:var(--c);color:var(--tx,var(--ink));overflow:hidden;font:700 34px/1.15 Manrope,sans-serif;padding:14px 16px;overflow-wrap:anywhere}.lt.ki{padding:0}.lt>img{width:100%;height:100%;object-fit:cover;display:block}
 .card.f{animation:pop .5s var(--sp) backwards;animation-delay:var(--d,0s)}
 .card.out{animation:po .18s forwards;pointer-events:none}
 .card:hover{box-shadow:0 2px 4px #1d24331a,0 12px 28px #1d243318}
@@ -255,13 +256,13 @@ function norm(d){if(!d||!d.b)return d;
  if(d.s){delete d.s.ai;delete d.s.def}
  for(const B of Object.values(d.b))for(const q of B.i)if(q.k=='a'){q.k='n';q.t=[q.t,String(q.a||'').replace(/\*\*([^*\n]+)\*\*/g,'$1').replace(/^#{1,6} +/gm,'')].filter(Boolean).join('\n\n');delete q.a}
  return d}
-// seen: zuletzt gesehener Speicherinhalt, base: derselbe Stand als Objekt (gemeinsame Basis beim Zusammenführen)
-let seen=null,base=null,broken=0;
-try{seen=localStorage.getItem(KEY);S=norm(JSON.parse(seen));base=norm(JSON.parse(seen))}catch(e){S=null;
+// seen: zuletzt gesehener Speicherinhalt, basis(): derselbe Stand als Objekt (gemeinsame Basis beim Zusammenführen), erst bei Bedarf gelesen
+let seen=null,broken=0;
+const basis=()=>{try{const b=norm(JSON.parse(seen));if(b&&b.b)return b}catch(e){}return{b:{},r:[],s:{}}};
+try{seen=localStorage.getItem(KEY);S=norm(JSON.parse(seen))}catch(e){S=null;
  // Unlesbaren Stand aufheben, statt ihn mit dem Beispiel-Board zu überschreiben
  if(seen)try{localStorage.setItem(KEY+'.defekt',seen);broken=1}catch(x){}}
 const seeded=!S||!S.b;if(seeded)S=seed();
-if(!base||!base.b)base={b:{},r:[],s:{}};
 const DS={theme:'auto',grid:1,anim:1,tips:0};
 S.s=Object.assign({},DS,S.s);S.r=S.r.filter(r=>S.b[r]);
 // Nach dem Neuladen im selben Board bleiben
@@ -272,20 +273,38 @@ function seed(){const r=uid(),m=(k,x,y,o)=>({id:uid(),k,x,y,w:DW[k],c:{n:1,t:3,c
  c=m('t',720,20,{t:'Dieses Jahr',l:[['Ziel aufschreiben',1],['Ersten Schritt planen',0],['Fortschritt feiern',0]].map(([t,d])=>({t,d}))}),
  d=m('b',390,340,{t:'Reise nach Japan',r:uid()}),e=m('n',60,270,{t:'Ideen\nPlatz für alles, was noch keinen Ort hat.',c:2,w:200});
  return{r:[r],b:{[r]:{t:'Ideen & Lebensziele',i:[a,b,c,d,e],a:[{id:uid(),a:a.id,b:b.id},{id:uid(),a:b.id,b:c.id}],v:{x:innerWidth>640?170:30,y:120,z:1}},[d.r]:{t:'Reise nach Japan',i:[m('n',60,60,{t:'Kyoto, Tokio, Osaka …',c:4})],a:[],v:{x:300,y:200,z:1}}}}}
-const cur=()=>S.b[S.p[S.p.length-1]],find=id=>{const B=cur();return B&&B.i.find(q=>q.id==id)};
+const cur=()=>S.b[S.p[S.p.length-1]],find=id=>{const x=idx();return x?x.q[x.by.get(id)]:undefined};
+// Verzeichnis des offenen Boards: Kennung -> Platz, dazu Lage und Maße in Zahlenfeldern. Damit dauert „welche Karten sind im Blick?“ auch bei einer Million Karten nur wenige ms.
+// Wer Karten verschiebt oder verändert, ruft danach sync_(ids) auf; wer Karten in einer Liste austauscht, setzt ix=null.
+let ix=null,ax=null;
+const lines=(t,w)=>{let n=1;for(let i=t.indexOf('\n');i>=0;i=t.indexOf('\n',i+1))n++;return n+Math.floor(t.length*7.6/(w-30))};
+const guess=q=>q.k=='n'?lines(q.t||'',q.w)*21+36:q.k=='t'||q.k=='c'?q.l.reduce((n,x)=>n+(x.t.length>25?lines(x.t,q.w-50)*21:21)+17,100):q.k=='i'?q.w*1.2:q.k=='l'?q.w*.6+80:150;
+function ixAdd(x,q){if(x.m==x.X.length)for(const k of['X','Y','R','D']){const n=new Float64Array(x.m*2+64);n.set(x[k]);x[k]=n}const i=x.m++;x.q[i]=q;x.by.set(q.id,i);x.X[i]=q.x;x.Y[i]=q.y;x.R[i]=q.x+q.w;x.D[i]=q.y+guess(q)}
+function idx(){const B=cur();if(!B)return null;let x=ix;const L=B.i;if(x&&x.i===L&&x.n==L.length)return x;
+ if(!(x&&x.i===L&&L.length>x.n)){const n=L.length+64;x=ix={i:L,n:0,m:0,q:[],by:new Map,X:new Float64Array(n),Y:new Float64Array(n),R:new Float64Array(n),D:new Float64Array(n)};ax=null}
+ const neu=!x.n;for(let k=x.n;k<L.length;k++)ixAdd(x,L[k]);x.n=L.length;
+ if(neu&&EL.size){on=[];for(const id of[...EL.keys()]){const i=x.by.get(id);i===undefined?EL.delete(id):on.push(i)}on.sort((a,b)=>a-b);cover=null;later=[]}return x}
+// Karten sind schon aus B.i entfernt: nur ihre Plätze leeren, statt alles neu aufzubauen
+function ixDrop(ids){const x=ix,B=cur();if(!x)return;for(const id of ids){const i=x.by.get(id);if(i!==undefined){x.by.delete(id);x.q[i]=null;x.X[i]=x.R[i]=NaN}}x.i=B.i;x.n=B.i.length;if(x.by.size!=x.n)ix=null}
+function sync_(ids){const x=idx();for(const id of ids){const i=x.by.get(id);if(i===undefined)continue;const q=x.q[i],e=EL.get(id),h=e?e.offsetHeight:x.D[i]-x.Y[i];x.X[i]=q.x;x.Y[i]=q.y;x.R[i]=q.x+q.w;x.D[i]=q.y+h}mb=null}
+const ext=L=>{let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const q of L){a=Math.min(a,q.x);b=Math.min(b,q.y);c=Math.max(c,q.x+q.w);d=Math.max(d,q.y+HG(q))}return[a,b,c,d]};
 // Bilder liegen in IndexedDB, die Karte merkt sich nur "img:<id>". Klappt das nicht, bleibt das Bild wie früher in der Karte.
 const idb=new Promise((ok,no)=>{const q=indexedDB.open('whiteboard',1);q.onupgradeneeded=()=>q.result.createObjectStore('img');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});idb.catch(()=>{});
 const dbx=(mode,f)=>idb.then(d=>new Promise((ok,no)=>{const t=d.transaction('img',mode),q=f(t.objectStore('img'));t.oncomplete=()=>ok(q.result);t.onabort=()=>no(t.error)}));
 // PIC: Kennung -> Blob-Adresse. So steht das Bild nur einmal im Speicher und das Neuzeichnen bleibt schnell.
 const PIC=new Map,picId=s=>typeof s=='string'&&s.startsWith('img:')?s.slice(4):'';
 const isPic=s=>typeof s=='string'&&s.startsWith('data:image/');
-function picUrl(id,d){try{const i=d.indexOf(','),t=d.slice(5,i).split(';')[0],b=/;base64$/.test(d.slice(0,i))?atob(d.slice(i+1)):decodeURIComponent(d.slice(i+1)),u=new Uint8Array(b.length);for(let n=0;n<b.length;n++)u[n]=b.charCodeAt(n);d=URL.createObjectURL(new Blob([u],{type:t}))}catch(e){}PIC.set(id,d);return d}
+function picUrl(id,d){try{const i=d.indexOf(','),t=d.slice(5,i).split(';')[0],b64_=/;base64$/.test(d.slice(0,i));let u;if(b64_&&Uint8Array.fromBase64)u=Uint8Array.fromBase64(d.slice(i+1));else{const b=b64_?atob(d.slice(i+1)):decodeURIComponent(d.slice(i+1));u=new Uint8Array(b.length);for(let n=0;n<b.length;n++)u[n]=b.charCodeAt(n)}
+  d=URL.createObjectURL(new Blob([u],{type:t}))}catch(e){}PIC.set(id,d);if(PIC.size>PMAX)picDrop(id);return d}
+// Höchstens so viele Bilder bleiben geladen. Wieder gebrauchte rücken in card() nach hinten, vorne stehen also die ältesten.
+const PMAX=300;
+function picDrop(neu){const on=new Set;for(const e of w.querySelectorAll('.ki img'))on.add(e.src);for(const[id,u]of PIC){if(PIC.size<=PMAX*.8)break;if(id!==neu&&!on.has(u)){PIC.delete(id);if(u.startsWith('blob:'))URL.revokeObjectURL(u)}}}
 async function picIn(data){const id=uid();try{await dbx('readwrite',o=>o.put(data,id));picUrl(id,data);return'img:'+id}catch(e){return data}}
 const picData=async id=>await dbx('readonly',o=>o.get(id)).catch(()=>{})||syPic(id);
 async function picGet(id){if(!PIC.has(id)){const d=await picData(id);if(d&&!PIC.has(id))picUrl(id,d)}return PIC.get(id)}
 const pics=d=>Object.values(d.b).flatMap(B=>B.i).filter(q=>q.k=='i');
 const picsOut=async d=>{for(const q of pics(d))if(isPic(q.s))q.s=await picIn(q.s)};
-const showPics=()=>w.querySelectorAll('img[data-s]').forEach(async el=>{const d=await picGet(el.dataset.s);if(d)el.src=d;else el.alt=sy?'Bild wird noch übertragen':'Bild nicht gefunden'});
+const showPics=again=>w.querySelectorAll('img[data-s]').forEach(async el=>{const s=el.dataset.s;if(!again&&el._s==s)return;el._s=s;const d=await picGet(s);if(!el.isConnected)return;if(d){el.src=d;el.removeAttribute('data-s')}else el.alt=sy?'Bild wird noch übertragen':'Bild nicht gefunden'});
 // Unbenutzte Bilder erst löschen, wenn sie seit einem Tag verwaist sind (Rückgängig und andere Tabs brauchen sie evtl. noch)
 async function picClean(){try{const used=new Set(pics(S).map(q=>picId(q.s))),old=JSON.parse(localStorage.getItem('whiteboard.gc')||'{}'),now=Date.now(),next={};
   for(const id of await dbx('readonly',o=>o.getAllKeys()))if(!used.has(id)){const t=old[id]||now;if(now-t>864e5)await dbx('readwrite',o=>o.delete(id));else next[id]=t}
@@ -309,12 +328,12 @@ function tree(d,keep){const ok=new Set,go=id=>{ok.add(id);const B=d.b[id];B.i=B.
  d.r=d.r.filter(r=>d.b[r]&&!ok.has(r)&&(go(r),true));if(keep)for(const id of Object.keys(d.b).sort())if(!ok.has(id)&&d.b[id].i.length){d.r.push(id);go(id)}return ok}
 // Stand eines anderen Tabs übernehmen, auch in den Verlauf, damit Rückgängig dessen Änderungen nicht löscht
 function adopt(raw){const get=()=>norm(JSON.parse(raw));let t;try{t=get();if(!t||!t.b)return 0}catch(e){return 0}
- const diff=snapOf(base)!==snapOf(t);
- if(diff){const m=s=>{const d=JSON.parse(s);merge(d,base,get());return snapOf(d)};U=U.map(m);R=R.map(m);last=m(last);merge(S,base,t)}
- mObj(S.s,base.s,t.s||{});seen=raw;base=get();applyTheme();return diff}
+ const base=basis(),diff=snapOf(base)!==snapOf(t);
+ if(diff){rebase(s=>{const d=JSON.parse(s);merge(d,base,get());return snapOf(d)});merge(S,base,t);ix=null}
+ mObj(S.s,base.s,t.s||{});seen=raw;applyTheme();return diff}
 function persist(){let diff=0;
  try{const raw=localStorage.getItem(KEY);if(raw&&raw!==seen)diff=adopt(raw);
-  const s=J(S);localStorage.setItem(KEY,s);seen=s;base=JSON.parse(s);syncSoon()}
+  const s=J(S);localStorage.setItem(KEY,s);seen=s;syncSoon()}
  catch(e){toast('Speicher voll – Änderungen sind nicht gesichert. Bitte Backup exportieren')}
  if(diff)refresh()}
 addEventListener('storage',e=>{if(e.key!=KEY)return;const raw=localStorage.getItem(KEY);if(raw&&raw!==seen&&adopt(raw)){refresh();syncSoon()}});
@@ -334,64 +353,113 @@ function commit(el){const k=el.dataset.e,cd=el.closest('.card'),v=el.innerText.r
  else if(k=='u'){if(el._o==null)el._o=it.u||'';it.u=fixUrl(v)}
  else{const q=it.l[+k.slice(1)];if(q)q.t=v}}
 let dt;
-addEventListener('input',e=>{const el=e.target;if(!el.isContentEditable||!el.dataset.e)return;commit(el);clearTimeout(dt);dt=setTimeout(persist,300);const cd=el.closest('.card');if(cd)requestAnimationFrame(()=>{if(cur()){arrows(cd.dataset.id);barPos()}})});
+addEventListener('input',e=>{const el=e.target;if(!el.isContentEditable||!el.dataset.e)return;commit(el);clearTimeout(dt);dt=setTimeout(persist,300);const cd=el.closest('.card');if(cd)requestAnimationFrame(()=>{if(cur()){sync_([cd.dataset.id]);arrows(cd.dataset.id);barPos()}})});
 // Fett/Kursiv würde nur bis zum nächsten Zeichnen halten
 addEventListener('beforeinput',e=>{if(/^format/.test(e.inputType))e.preventDefault()});
 function flush(){const el=document.activeElement;if(el&&el.isContentEditable&&el.dataset.e)commit(el);if(J(S)!==seen)persist()}
 addEventListener('pagehide',flush);document.addEventListener('visibilitychange',()=>document.hidden&&flush());
 // Verlauf: Schnappschuss der Inhalte ohne Ansicht (v), damit Verschieben/Zoomen keinen Schritt erzeugt
 const snapOf=d=>J({b:d.b,r:d.r},(k,x)=>k=='v'?undefined:x),snap=()=>snapOf(S);
+// U und R (Rückgängig, Wiederherstellen) merken sich je Schritt nur die geänderte Stelle im Text. patch(a,b) führt von a nach b.
 let U=[],R=[],last=snap();
-function track(){const s=snap();if(s===last)return;U.push(last);if(U.length>60)U.shift();R=[];last=s;const b=$('#ts button');if(b)b.remove()}
+function patch(a,b){const n=Math.min(a.length,b.length);let p=0,e=0;for(const K of[262144,4096])while(p+K<=n&&a.startsWith(b.slice(p,p+K),p))p+=K;while(p<n&&a.charCodeAt(p)==b.charCodeAt(p))p++;
+ for(const K of[262144,4096])while(e+K<=n-p&&a.endsWith(b.slice(b.length-e-K,b.length-e),a.length-e))e+=K;while(e<n-p&&a.charCodeAt(a.length-1-e)==b.charCodeAt(b.length-1-e))e++;
+ return{p,e,t:(' '+b.slice(p,b.length-e)).slice(1)}}// eigene Kopie, sonst hält das Teilstück den ganzen Text im Speicher
+const apply=(a,d)=>a.slice(0,d.p)+d.t+a.slice(a.length-d.e);
+// Alle Schritte umrechnen, wenn ein anderer Tab oder ein anderes Gerät etwas geändert hat
+function rebase(m){const full=H=>{const o=[];for(let i=H.length-1,s=last;i>=0;i--)o[i]=s=apply(s,H[i]);return o},u=full(U),r=full(R);last=m(last);
+ const back=F=>{const o=[];for(let i=F.length-1,s=last;i>=0;i--){const x=m(F[i]);o[i]=patch(s,x);s=x}return o};U=back(u);R=back(r)}
+function track(){const s=snap();if(s===last)return;U.push(patch(s,last));if(U.length>60)U.shift();R=[];last=s;const b=$('#ts button');if(b)b.remove()}
 function save(){track();persist()}
-function restore(s){const d=JSON.parse(s);for(const id in d.b)d.b[id].v=S.b[id]?S.b[id].v:{x:300,y:200,z:1};
- S.b=d.b;S.r=d.r;last=s;const i=S.p.findIndex(id=>!S.b[id]);if(i>=0)S.p.length=i;
+function restore(s){stopZoom();const d=JSON.parse(s);for(const id in d.b)d.b[id].v=S.b[id]?S.b[id].v:{x:300,y:200,z:1};
+ S.b=d.b;S.r=d.r;last=s;ix=null;const i=S.p.findIndex(id=>!S.b[id]);if(i>=0)S.p.length=i;
  unsel();document.body.classList.toggle('home',!S.p.length);crumbs();S.p.length?render():home();hist();persist()}
 const unsel=()=>{sel=sa=null;ms.clear()};
-function unDo(){clearTimeout(st);track();if(!U.length){toast('Nichts zum Rückgängigmachen');return}R.push(last);restore(U.pop());toast('Rückgängig')}
-function reDo(){if(!R.length){toast('Nichts zum Wiederherstellen');return}U.push(last);restore(R.pop());toast('Wiederhergestellt')}
+function unDo(){clearTimeout(st);track();if(!U.length){toast('Nichts zum Rückgängigmachen');return}const s=apply(last,U.pop());R.push(patch(s,last));restore(s);toast('Rückgängig')}
+function reDo(){if(!R.length){toast('Nichts zum Wiederherstellen');return}const s=apply(last,R.pop());U.push(patch(s,last));restore(s);toast('Wiederhergestellt')}
 const saveSoon=()=>{clearTimeout(st);st=setTimeout(save,300)};
 // undo: Knopf „Rückgängig“ gleich in der Meldung, bis der nächste Schritt passiert
 function toast(m,undo){const t=$('#ts');t.textContent=m;if(undo){const b=document.createElement('button');b.textContent='Rückgängig';b.onclick=()=>{t.classList.remove('on');unDo()};t.append(b)}
  t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),undo?6000:Math.max(2600,m.length*55))}
-function view(){const v=cur().v;barPos();w.style.transform=`translate(${v.x}px,${v.y}px) scale(${v.z})`;cv.style.backgroundPosition=`${v.x}px ${v.y}px`;cv.style.backgroundSize=`${24*v.z}px ${24*v.z}px`;$('#zp').textContent=Math.round(v.z*100)+'%'}
+function view(){const v=cur().v;barPos();w.style.transform=`translate(${v.x}px,${v.y}px) scale(${v.z})`;cv.style.backgroundPosition=`${v.x}px ${v.y}px`;cv.style.backgroundSize=`${24*v.z}px ${24*v.z}px`;$('#zp').textContent=Math.round(v.z*100)+'%';show()}
 const pct=it=>it.l.length?Math.round(100*it.l.filter(q=>q.d).length/it.l.length):0;
-function card(it,n){
+// Übersicht: Unter 40 % Zoom ist normaler Text unlesbar und bremst. Große Boards zeigen dann nur Farbe, Bild und groß den Titel.
+let lite=false,full=null;// full: Karte, die gerade bearbeitet wird und deshalb vollständig bleibt
+function mini(it){const x=ix,i=x&&x.by.get(it.id),h=i===undefined?guess(it):x.D[i]-x.Y[i];let b=esc((it.t||it.u||'').split('\n')[0].slice(0,60)||(it.l[0]?it.l[0].t.slice(0,60):''));
+ if(it.k=='i'){const id=picId(it.s),d=id?PIC.get(id):it.s;if(id&&d){PIC.delete(id);PIC.set(id,d)}b=`<img decoding="async" ${d?`src="${esc(d)}"`:`data-s="${esc(id)}"`} alt="Bild" draggable="false">`}
+ return`<div class="card lt k${it.k}${sel==it.id?' sel':''}${ms.has(it.id)?' ms':''}${hot.has(it.id)?' hot':''}" data-id="${it.id}" style="left:${it.x}px;top:${it.y}px;width:${it.w}px;height:${Math.round(h)}px;--c:${cc(it.c)};${tx(it.c)?'--tx:'+tx(it.c)+';':''}">${b}<i class="cn"></i></div>`}
+function card(it,n){if(lite&&full!=it.id)return mini(it);
  const E=(k,p,t)=>`<div data-e="${k}" data-p="${p}">${esc(t)}</div>`;
  let b='';
  if(it.k=='n')b=E('t','Notiz schreiben …',it.t);
  if(it.k=='t'||it.k=='c'){const td=it.k=='t';b=`<div class="hd">${E('t','Titel',it.t)}</div>${td?`<div class="pg"><i style="width:${pct(it)}%"></i></div>`:''}<div class="bd">${it.l.map((q,j)=>`<div class="${td?'li':'en'}${q.d?' done':''}">${td?`<input type="checkbox" class="ck" data-a="ck" data-j="${j}"${q.d?' checked':''}>`:''}${E('i'+j,td?'Aufgabe':'Karte',q.t)}<button class="rx" data-a="rm" data-j="${j}" title="Eintrag löschen" aria-label="Eintrag löschen">✕</button></div>`).join('')}<button class="ad" data-a="add">+ ${td?'Aufgabe':'Karte'}</button></div>`}
- if(it.k=='i'){const id=picId(it.s),d=id?PIC.get(id):it.s;b=`<img ${d?`src="${esc(d)}"`:`data-s="${esc(id)}"`} alt="Bild" draggable="false">`}
+ if(it.k=='i'){const id=picId(it.s),d=id?PIC.get(id):it.s;if(id&&d){PIC.delete(id);PIC.set(id,d)}b=`<img decoding="async" ${d?`src="${esc(d)}"`:`data-s="${esc(id)}"`} alt="Bild" draggable="false">`}
  if(it.k=='l'){const h=hostOf(it.u||''),y=ytId(it.u||''),im=y?`https://img.youtube.com/vi/${y}/hqdefault.jpg`:it.im;
  b=(im?`<div class="lm"><img src="${esc(im)}" alt="" draggable="false">${y?'<span class="pl">▶</span>':''}</div>`:'')+`<div class="lr">${im?'':`<div class="bg">${esc((h||it.t||'L')[0].toUpperCase())}${h?`<img src="https://www.google.com/s2/favicons?domain=${esc(h)}&sz=64" alt="">`:''}</div>`}<div style="flex:1;min-width:0"><b>${E('t','Titel',it.t)}</b><div class="ur">${E('u','https://…',it.u||'')}</div></div><button class="op" data-a="go" title="Link öffnen" aria-label="Link öffnen">↗</button></div>`}
  if(it.k=='b'){const n=S.b[it.r].i.length;b=`<div class="bt">${ic('b',32)}</div><button class="op" data-a="go" title="Board öffnen" aria-label="Board öffnen">↗</button><div class="bb"><b style="display:flex">${E('t','Board',it.t)}</b><small>${n} ${n==1?'Element':'Elemente'}</small></div>`}
  return`<div class="card k${it.k}${fresh.has(it.id)&&fresh.size<121?' f':''}${sel==it.id?' sel':''}${ms.has(it.id)?' ms':''}${hot.has(it.id)?' hot':''}" data-id="${it.id}" style="left:${it.x}px;top:${it.y}px;width:${it.w}px;--c:${cc(it.c)};${tx(it.c)?'--tx:'+tx(it.c)+';':''}--d:${Math.min(n*45,450)}ms">${b}<i class="cn"></i><i class="rs"></i></div>`}
-let EL=new Map,AR=new Map;// Karten- und Pfeil-Elemente nach Kennung
-function render(){const B=cur();if(ms.size){const I=new Set(B.i.map(q=>q.id));for(const id of ms)if(sel||!I.has(id))ms.delete(id)}
- w.innerHTML=`<svg id="sv"><defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1l8 4-8 4" fill="none" style="stroke:var(--ln)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="ahs" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1l8 4-8 4" fill="none" style="stroke:var(--ac)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker></defs><g id="ar"></g><path id="tmp"/></svg>`+B.i.map(card).join('');
- EL=new Map([...w.children].slice(1).map(e=>[e.dataset.id,e]));fresh.clear();showPics();arrows();selBar();view();vDraw()}
-let aq=0;const arrowsSoon=()=>{aq||(aq=requestAnimationFrame(()=>{aq=0;if(cur()){arrows();barPos()}}))};
+// Karten- und Pfeil-Elemente nach Kennung. Auf großen Boards stehen nur die Karten im Dokument, die im Blick oder knapp daneben sind.
+let EL=new Map,AR=new Map,on=[],cover=null,later=[],lq=0;// on: Plätze der gezeigten Karten, aufsteigend; cover: versorgter Ausschnitt; later: Rand, der nachgeladen wird
+const ALL=400,big=()=>{const x=idx();return!!x&&x.n>ALL};
+function mount(L){const x=ix;L=L.filter(i=>x.q[i]&&!EL.has(x.q[i].id));if(!L.length)return[];const t=document.createElement('template');t.innerHTML=L.map((i,k)=>card(x.q[i],k)).join('');const E=[...t.content.children],all=[];let j=0,ref=on.length?EL.get(x.q[on[0]].id):null;
+ // Reihenfolge wie in der Liste halten: spätere Karten liegen oben
+ for(let k=0;k<L.length;k++){while(j<on.length&&on[j]<L[k]){all.push(on[j++]);ref=j<on.length?EL.get(x.q[on[j]].id):null}w.insertBefore(E[k],ref);all.push(L[k])}
+ while(j<on.length)all.push(on[j++]);on=all;const ids=L.map(i=>x.q[i].id);ids.forEach((id,k)=>EL.set(id,E[k]));showPics();sync_(ids);return ids}
+const elOf=id=>{if(!EL.has(id)){const i=idx().by.get(id);if(i!==undefined&&mount([i]).length)arrows(id)}return EL.get(id)};
+const held=id=>id==sel||!!drag&&ms.has(id)||[...TP.values()].some(p=>p.c==id)||editing()&&!!EL.get(id)?.contains(document.activeElement);
+function show(){const L=big(),v=cur().v,li=L&&v.z<(lite?.45:.4);
+ if(li!=lite){lite=li;if(!li)full=null;if(!L)return;const keep=on.filter(i=>ix.q[i]&&EL.get(ix.q[i].id)?.contains(document.activeElement));for(const i of on)if(!keep.includes(i)){const id=ix.q[i]?.id,e=EL.get(id);if(e){e.remove();EL.delete(id)}}on=keep;cover=null}
+ if(!L)return;const x=ix,W=innerWidth/v.z,H=innerHeight/v.z,a=-v.x/v.z,b=-v.y/v.z,c=a+W,d=b+H,m=.2;
+ const see=i=>x.X[i]<c&&x.R[i]>a&&x.Y[i]<d&&x.D[i]>b;
+ if(cover&&a-W*m>=cover[0]&&b-H*m>=cover[1]&&c+W*m<=cover[2]&&d+H*m<=cover[3]&&cover[2]-cover[0]<W*4){
+  if(later.length){const now=later.filter(see);if(now.length){later=later.filter(i=>!see(i));arrows(new Set(mount(now)))}}return}
+ // Kleiner Zoom zeigt ohnehin viele Karten, dort genügt ein schmaler Rand
+ const f=v.z<.5?.3:.6,[A,B,C,D]=cover=[a-W*f,b-H*f,c+W*f,d+H*f],now=[],want=new Set;later=[];const{X,Y,R,D:U_,q,m:n}=x;
+ for(let i=0;i<n;i++)if(X[i]<C&&R[i]>A&&Y[i]<D&&U_[i]>B){want.add(i);if(!EL.has(q[i].id))(see(i)?now:later).push(i)}
+ on=on.filter(i=>{if(want.has(i))return true;const id=q[i]&&q[i].id;if(id&&held(id))return true;const e=EL.get(id);if(e){e.remove();EL.delete(id)}return false});
+ mount(now);arrows();if(later.length&&!lq)lq=requestAnimationFrame(more)}
+// Den Rand in kleinen Portionen nachladen, damit kein Bild ausfällt
+function more(){lq=0;if(!later.length||!big())return;const t=performance.now(),N=new Set;do{for(const id of mount(later.splice(0,12)))N.add(id)}while(later.length&&performance.now()-t<4);arrows(N);if(later.length)lq=requestAnimationFrame(more)}
+function render(){const B=cur(),x=idx();lite=big()&&B.v.z<.4;full=null;for(const id of ms)if(sel||!x.by.has(id))ms.delete(id);if(sel&&!x.by.has(sel))sel=null;mb=null;
+ w.innerHTML=`<svg id="sv"><defs>${['ah','ahs'].map(i=>`<marker id="${i}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1l8 4-8 4" fill="none" style="stroke:var(--${i=='ah'?'ln':'ac'})" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker>`).join('')}</defs><g id="ar"></g><path id="tmp"/></svg>`;
+ EL=new Map;on=[];cover=null;later=[];
+ if(!big()){const L=[];for(let i=0;i<x.m;i++)if(x.q[i])L.push(i);mount(L);arrows()}else show();
+ if(sel)elOf(sel);fresh.clear();selBar();view();vDraw()}
+// Eine einzelne Karte neu zeichnen statt des ganzen Boards
+function swap(it){const e=EL.get(it.id);if(!e)return render();const t=document.createElement('template');t.innerHTML=card(it,0);const n=t.content.firstChild;e.replaceWith(n);EL.set(it.id,n);showPics();sync_([it.id]);arrows(it.id);barPos()}
+// Entfernte Karten wegnehmen, out: mit Ausblenden
+function gone(ids,out){for(const id of ids){const e=EL.get(id);if(!e)continue;EL.delete(id);if(out){e.classList.add('out');setTimeout(()=>e.remove(),180)}else e.remove()}
+ const da=i=>{const q=ix.q[i];return q&&!ids.has(q.id)};on=on.filter(da);later=later.filter(da);ixDrop(ids);if(!big()&&on.length!=ix.by.size)render()}
+// Neue Karten dazuzeichnen
+function grow(ids){idx();for(const id of ids)elOf(id);if(!big()&&on.length!=ix.by.size)return render();fresh.clear();arrows();selBar();view();vDraw()}
+let aq=0;const arrowsSoon=()=>{aq||(aq=requestAnimationFrame(()=>{aq=0;if(cur()){sync_(EL.keys());arrows();barPos()}}))};
 w.addEventListener('load',e=>e.target.tagName=='IMG'&&arrowsSoon(),true);
 // Vorschaubild oder Symbol einer Link-Karte nicht ladbar: weglassen
 w.addEventListener('error',e=>{const p=e.target.tagName=='IMG'&&e.target.closest('.lm,.bg');if(p){p.className=='lm'?p.remove():e.target.remove();arrowsSoon()}},true);
 document.fonts&&document.fonts.ready.then(arrowsSoon);
 const edge=(r,tx,ty)=>{const cx=r.x+r.w/2,cy=r.y+r.h/2,dx=tx-cx,dy=ty-cy,L=Math.hypot(dx,dy)||1,s=Math.min(r.w/2/(Math.abs(dx)||1e-9),r.h/2/(Math.abs(dy)||1e-9))+8/L;return[cx+dx*s,cy+dy*s]};
 const curve=(p,q)=>{const[x1,y1]=edge(p,q.x+q.w/2,q.y+q.h/2),[x2,y2]=edge(q,p.x+p.w/2,p.y+p.h/2),dx=x2-x1,dy=y2-y1;return`M${x1} ${y1}Q${(x1+x2)/2-dy*.12} ${(y1+y2)/2+dx*.12} ${x2} ${y2}`};
+// Anfang und Ende jedes Pfeils als Platz im Verzeichnis
+function axs(){const B=cur(),x=idx(),n=B.a.length;if(ax&&ax.a===B.a&&ax.x===x&&ax.n==n)return ax;const g=ax&&ax.a===B.a&&ax.x===x&&n>ax.n&&n<=ax.P.length,o=g?ax:{a:B.a,x,n:0,P:new Int32Array(n+256),Q:new Int32Array(n+256)};
+ for(let k=o.n;k<n;k++){o.P[k]=x.by.get(B.a[k].a)??-1;o.Q[k]=x.by.get(B.a[k].b)??-1}o.n=n;return ax=o}
+// Pfeile, die den versorgten Ausschnitt berühren, auch wenn beide Karten draußen liegen
+function inSight(){const B=cur(),{P,Q,n}=axs(),{X,Y,R,D}=ix,L=[];if(!big()||!cover){for(let k=0;k<n;k++)if(P[k]>=0&&Q[k]>=0)L.push(B.a[k]);return L}const[a,b,c,d]=cover;
+ for(let k=0;k<n;k++){const p=P[k],q=Q[k];if(p>=0&&q>=0&&Math.min(X[p],X[q])<c&&Math.max(R[p],R[q])>a&&Math.min(Y[p],Y[q])<d&&Math.max(D[p],D[q])>b)L.push(B.a[k])}return L}
 // id (oder Set): nur die Pfeile dieser Karten nachziehen (beim Ziehen und Tippen), sonst alle neu
-function arrows(id){const B=cur(),g=$('#ar');if(!g||!B)return;
- const M=new Map(B.i.map(q=>[q.id,q])),box=i=>{const q=M.get(i),e=EL.get(i);return q&&e&&{x:q.x,y:q.y,w:e.offsetWidth,h:e.offsetHeight}},D=a=>{const p=box(a.a),q=box(a.b);return p&&q?curve(p,q):''};
+function arrows(id){const B=cur(),g=$('#ar');if(!g||!B)return;const x=idx(),box=i=>{const k=x.by.get(i),q=x.q[k],e=EL.get(i);return q&&{x:q.x,y:q.y,w:e?e.offsetWidth:q.w,h:e?e.offsetHeight:x.D[k]-x.Y[k]}},D=a=>{const p=box(a.a),q=box(a.b);return p&&q?curve(p,q):''};
  if(id){// erst alles messen, dann schreiben, sonst rechnet der Browser das Layout für jeden Pfeil neu
-  const on=id instanceof Set?i=>id.has(i):i=>i==id,L=[];for(const a of B.a)if(on(a.a)||on(a.b)){const o=AR.get(a.id),d=o&&D(a);if(d)L.push([o,d])}for(const[o,d]of L)for(const x of o.children)x.setAttribute('d',d);return}
- g.innerHTML=B.a.map(a=>{const d=D(a),s=sa==a.id;return d?`<g data-aid="${a.id}"><path class="hit" d="${d}"/><path class="ln${s?' sl':''}${fa=='all'||fa==a.id?' dw':''}" d="${d}" pathLength="1" marker-end="url(#${s?'ahs':'ah'})"/></g>`:''}).join('');
- AR=new Map([...g.children].map(e=>[e.dataset.aid,e]));fa=null}
+  const hit=id instanceof Set?i=>id.has(i):i=>i==id,L=[];for(const o of AR.values())if(hit(o._a.a)||hit(o._a.b)){const d=D(o._a);if(d)L.push([o,d])}for(const[o,d]of L)for(const c of o.children)c.setAttribute('d',d);return}
+ const L=inSight(),dw=fa=='all'&&L.length>300?null:fa;
+ g.innerHTML=L.map(a=>{const d=D(a),s=sa==a.id;return`<g data-aid="${a.id}"><path class="hit" d="${d}"/><path class="ln${s?' sl':''}${dw&&(dw=='all'||dw==a.id)?' dw':''}" d="${d}" pathLength="1" marker-end="url(#${s?'ahs':'ah'})"/></g>`}).join('');
+ AR=new Map([...g.children].map((e,k)=>(e._a=L[k],[L[k].id,e])));fa=null}
 function crumbs(){const L=[['Start',-1],...S.p.map((id,i)=>[S.b[id].t||'Board',i])];$('#cr').innerHTML=L.map(([t,u])=>u<S.p.length-1?`<button class="cr" data-u="${u}">${esc(t)}</button>`:`<span class="cr cu" data-u="${u}"${u<0?'':' title="Anklicken zum Umbenennen"'}>${esc(t)}</span>`).join('<span class="sp">›</span>');$('.lg').innerHTML=ic('lg',17);$('.bk').innerHTML=ic('back',18);$('.bk').dataset.u=S.p.length-2;
  document.title=(S.p.length?L[L.length-1][0]+' – ':'')+'Whiteboard'}
 const replay=el=>{el.classList.remove('in');void el.offsetWidth;el.classList.add('in')};
 function enter(){unsel();document.body.classList.toggle('home',!S.p.length);crumbs();
- if(!S.p.length){home();replay($('#home'));vDraw()}else{fresh=new Set(cur().i.map(q=>q.id));fa='all';render();replay(wo);showHint();if(cur().i.length&&!cur().i.some(inView))fit()}hist();save()}
+ if(!S.p.length){home();replay($('#home'));vDraw()}else{fresh=new Set(cur().i.length<121?cur().i.map(q=>q.id):[]);fa='all';render();replay(wo);showHint();if(cur().i.length&&!cur().i.some(inView))fit()}hist();save()}
 // Ist beim Öffnen keine Karte im Bild, alles ins Bild holen
 const inView=q=>{const v=cur().v,x=v.x+q.x*v.z,y=v.y+q.y*v.z;return x<innerWidth-20&&x+q.w*v.z>20&&y<innerHeight-20&&y+60*v.z>20};
-const fit=()=>{const B=cur();if(B&&B.i.length)showCards(new Set(B.i.map(q=>q.id)))};
+const fit=()=>{const B=cur();if(B&&B.i.length)showCards()};
 // Zurück-Taste (Handy) und Browser-Zurück: erst Fenster schließen, dann eine Ebene hoch. Jede Ebene ist ein Eintrag im Browser-Verlauf.
 const isOn=s=>{const e=$(s);return!!e&&e.classList.contains('on')},depth=()=>S.p.length+isOn('#ki')+isOn('#st')+isOn('#sr');let going=0;
 function hist(){if(going)return;const d=(history.state||{}).d||0,n=depth(),s={d:n,p:S.p.slice()};
@@ -412,12 +480,12 @@ $('#top').addEventListener('focusout',e=>{if(!e.target.isContentEditable)return;
  if(t&&S.b[id]&&t!=S.b[id].t){S.b[id].t=t;for(const B of Object.values(S.b))for(const q of B.i)if(q.r==id)q.t=t;save();vDraw()}crumbs();catchUp()});
 function pick(id){const a=sa;if(ms.size)choose([]);if(sel!=id&&EL.has(sel))EL.get(sel).classList.remove('sel');sel=id;sa=null;if(EL.has(id))EL.get(id).classList.add('sel');if(a)arrows();selBar()}
 // Mehrere Karten wählen; nur geänderte Karten anfassen, damit der Auswahlrahmen flüssig bleibt
-function choose(ids){const n=new Set(ids);if(sel||sa)pick(null);for(const i of ms)if(!n.has(i)&&EL.has(i))EL.get(i).classList.remove('ms');for(const i of n)if(!ms.has(i)&&EL.has(i))EL.get(i).classList.add('ms');if(!n.size)pal=0;ms=n;selBar()}
+function choose(ids){const n=new Set(ids);if(sel||sa)pick(null);for(const i of ms)if(!n.has(i)&&EL.has(i))EL.get(i).classList.remove('ms');for(const i of n)if(!ms.has(i)&&EL.has(i))EL.get(i).classList.add('ms');if(!n.size)pal=0;ms=n;mb=null;selBar()}
 const chosen=()=>ms.size?[...ms]:sel?[sel]:[],toggle=id=>{const n=new Set(chosen());n.delete(id)||n.add(id);choose(n)};
 function pickArrow(id){pick(null);sa=id;arrows();selBar()}
 // Menü der gewählten Karte oder des Pfeils
 const CN=['Weiß','Gelb','Rosa','Grün','Blau','Lila'],PH=matchMedia('(max-width:640px),(max-height:500px) and (pointer:coarse)');
-let pal=0;// Mehrfachauswahl: Farbreihe offen
+let pal=0,mb=null;// Mehrfachauswahl: Farbreihe offen; linke obere Ecke der Auswahl
 const swatches=c=>CN.map((n,i)=>`<button class="cd${c===i?' on':''}" style="background:var(--c${i})" data-a="col" data-i="${i}" title="${n}" aria-label="Farbe ${n}"></button>`).join('')+`<label class="cd hx" title="Eigene Farbe"><input type="color" data-a="hex" aria-label="Eigene Farbe" value="${okHex(c)?c:'#0b8f7e'}"></label>`;
 function selBar(){const it=sel&&find(sel),b=$('#sb'),B=(a,t,i=a,x='')=>`<button data-a="${a}" title="${t}${x}" aria-label="${t}">${ic(i,18)}</button>`;
  b.innerHTML=ms.size?pal?swatches()+'<s></s>'+B('pal','Zurück','back'):`<b class="nr" role="status" aria-label="${ms.size} ausgewählt">${ms.size}</b>`+B('pal','Farbe')+B('dup','Duplizieren','dup',' (Strg+D)')+B('mv','Auf anderes Board verschieben')+B('del','Löschen','del',' (Entf)')+'<s></s>'+B('none','Auswahl aufheben','no',' (Esc)')
@@ -425,41 +493,41 @@ function selBar(){const it=sel&&find(sel),b=$('#sb'),B=(a,t,i=a,x='')=>`<button 
   :sa?`<button class="wd" data-a="turn">${ic('turn',18)}Umkehren</button><button class="wd" data-a="arrow">${ic('del',18)}Pfeil löschen</button>`:'';
  document.body.classList.toggle('hs',!!(ms.size||it||sa));barPos()}
 function barPos(){const b=$('#sb'),B=cur();if(!B||PH.matches||!(sel||sa||ms.size)){b.style.visibility='';return}const v=B.v,A=viewArea(),W=b.offsetWidth,H=b.offsetHeight;let x,y,h=0,wd=0;
- if(ms.size){x=y=1e9;for(const q of B.i)if(ms.has(q.id)){x=Math.min(x,q.x);y=Math.min(y,q.y)}b.style.visibility='';b.style.setProperty('--mx',Math.max(A.x+8,Math.min(v.x+x*v.z,A.x+A.w-W-8))+'px');b.style.setProperty('--my',Math.max(66,Math.min(v.y+y*v.z-H-10,innerHeight-H-8))+'px');return}
+ if(ms.size){if(!mb){mb=[1e9,1e9];const g=idx();for(const id of ms){const q=g.q[g.by.get(id)];if(q){mb[0]=Math.min(mb[0],q.x);mb[1]=Math.min(mb[1],q.y)}}}[x,y]=mb;b.style.visibility='';b.style.setProperty('--mx',Math.max(A.x+8,Math.min(v.x+x*v.z,A.x+A.w-W-8))+'px');b.style.setProperty('--my',Math.max(66,Math.min(v.y+y*v.z-H-10,innerHeight-H-8))+'px');return}
  if(sel){const it=find(sel),e=EL.get(sel);if(!it||!e)return;x=it.x;y=it.y;h=e.offsetHeight*v.z;wd=it.w*v.z}else{const g=AR.get(sa);if(!g)return;const l=g.lastChild,m=l.getPointAtLength(l.getTotalLength()/2);x=m.x-W/2/v.z;y=m.y}
  x=v.x+x*v.z;y=v.y+y*v.z;b.style.visibility=x+(wd||W)<A.x||x>A.x+A.w||y+h<0||y>innerHeight?'hidden':'';
  const up=y-H-10;b.style.setProperty('--mx',Math.max(A.x+8,Math.min(x,A.x+A.w-W-8))+'px');b.style.setProperty('--my',(up>=66?up:Math.min(Math.max(y+h+10,66),innerHeight-H-8))+'px')}
 addEventListener('resize',()=>barPos());
 const delArrow=()=>{const B=cur();B.a=B.a.filter(a=>a.id!=sa);sa=null;arrows();selBar();save();toast('Pfeil gelöscht',1)};
-function turnArrow(){const B=cur(),a=B.a.find(a=>a.id==sa);if(!a)return;if(B.a.some(x=>x.a==a.b&&x.b==a.a)){toast('In die andere Richtung gibt es schon einen Pfeil');return}[a.a,a.b]=[a.b,a.a];fa=a.id;arrows();save()}
+function turnArrow(){const B=cur(),a=B.a.find(a=>a.id==sa);if(!a)return;if(B.a.some(x=>x.a==a.b&&x.b==a.a)){toast('In die andere Richtung gibt es schon einen Pfeil');return}[a.a,a.b]=[a.b,a.a];ax=null;fa=a.id;arrows();save()}
 // Kopien samt der Pfeile zwischen ihnen; Unterboards bleiben außen vor
 function dup(ids){const B=cur(),S_=new Set(ids),M=new Map,N=[];for(const q of B.i)if(S_.has(q.id)&&q.k!='b'){const c=JSON.parse(J(q));c.id=uid();c.x+=30;c.y+=30;M.set(q.id,c.id);N.push(c)}
  if(N.length<ids.length)toast('Unterboards lassen sich nicht duplizieren');if(!N.length)return;
- const A=B.a.filter(a=>M.has(a.a)&&M.has(a.b)).map(a=>({id:uid(),a:M.get(a.a),b:M.get(a.b)}));B.i.push(...N);B.a.push(...A);
- for(const c of N)fresh.add(c.id);if(ids.length>1){unsel();ms=new Set(N.map(c=>c.id))}else sel=N[0].id;render();save()}
-function setCol(c){for(const id of chosen()){const q=find(id);if(!q||!'ntcb'.includes(q.k))continue;q.c=c;const s=EL.get(id).style,t=tx(c);s.setProperty('--c',cc(c));t?s.setProperty('--tx',t):s.removeProperty('--tx')}}
+ const A=B.a.filter(a=>M.has(a.a)&&M.has(a.b)).map(a=>({id:uid(),a:M.get(a.a),b:M.get(a.b)}));for(const c of N)B.i.push(c);for(const a of A)B.a.push(a);
+ for(const c of N)fresh.add(c.id);pick(null);if(ids.length>1)ms=new Set(N.map(c=>c.id));else sel=N[0].id;if(N.length>ALL)render();else grow(N.map(c=>c.id));save()}
+function setCol(c){for(const id of chosen()){const q=find(id);if(!q||!'ntcb'.includes(q.k))continue;q.c=c;const e=EL.get(id),t=tx(c);if(!e)continue;const s=e.style;s.setProperty('--c',cc(c));t?s.setProperty('--tx',t):s.removeProperty('--tx')}}
 function act(x,i){if(x=='arrow')return delArrow();if(x=='turn')return turnArrow();if(x=='none')return pick(null);if(x=='pal'){pal^=1;selBar();return}if(x=='all'){choose(cur().i.map(q=>q.id));return}
  const ids=chosen();if(!ids.length)return;if(x=='col'){setCol(+i);save();selBar()}else if(x=='dup')dup(ids);else if(x=='del')del(ids);else if(x=='mv')srOpen('mv')}
 $('#sb').onclick=e=>{const b=e.target.closest('button');if(b)act(b.dataset.a,b.dataset.i)};
 $('#sb').oninput=e=>{setCol(e.target.value);saveSoon()};
 function edit(el){el.contentEditable=true;el.focus();const r=document.createRange();r.selectNodeContents(el);r.collapse(false);const s=getSelection();s.removeAllRanges();s.addRange(r)}
-const focusE=(id,k)=>{const c=EL.get(id),el=c&&c.querySelector(`[data-e="${k}"]`);el&&edit(el)};
+const focusE=(id,k)=>{if(lite&&full!=id){full=id;elOf(id);swap(find(id))}const c=elOf(id),el=c&&c.querySelector(`[data-e="${k}"]`);el&&edit(el)};
 // from: von dieser Karte aus gleich verbinden
 function put(k,o={},x,y,from){const B=cur(),v=B.v;
  if(x==null){x=(innerWidth/2-v.x)/v.z-DW[k]/2+rnd(-40,40);y=(innerHeight/2-v.y)/v.z-80+rnd(-40,40)}
  const it={id:uid(),k,x,y,w:DW[k],c:{n:1,t:3,c:4,b:5,i:0,l:0}[k],t:'',l:k=='t'||k=='c'?[{t:'',d:0}]:[],...o};
  if(k=='b'){it.r=uid();it.t='Neues Board';S.b[it.r]={t:it.t,i:[],a:[],v:{x:300,y:200,z:1}}}
- B.i.push(it);if(from)B.a.push({id:fa=uid(),a:from,b:it.id});unsel();sel=it.id;fresh.add(it.id);render();save();hideHint();return it}
+ B.i.push(it);if(from)B.a.push({id:fa=uid(),a:from,b:it.id});pick(null);sel=it.id;fresh.add(it.id);grow([it.id]);save();hideHint();return it}
 function del(ids){const B=cur(),D_=new Set([].concat(ids)),L=B.i.filter(q=>D_.has(q.id)),sub=L.filter(q=>q.k=='b'),n=L.length;if(!n)return;
  if(sub.length&&!confirm(n==1?'Unterboard „'+(L[0].t||'Board')+'“ mit allem Inhalt löschen?':`${n} Karten löschen?\n\nDarunter ${sub.length==1?'ist 1 Unterboard':'sind '+sub.length+' Unterboards'} mit allem Inhalt.`))return;
  pick(null);for(const q of sub)rmB(q.r);B.i=B.i.filter(q=>!D_.has(q.id));B.a=B.a.filter(a=>!D_.has(a.a)&&!D_.has(a.b));
- for(const id of D_){const cd=EL.get(id);if(cd){EL.delete(id);cd.classList.add('out');setTimeout(()=>cd.remove(),180)}}
+ gone(D_,1);
  arrows();selBar();vDraw();save();toast(n>1?n+' Karten gelöscht':sub.length?'Unterboard gelöscht':'Karte gelöscht',1)}
 // Karten auf ein anderes Board legen, samt der Pfeile zwischen ihnen, unter das, was dort schon liegt
 function moveTo(bid,ids){const B=cur(),T=S.b[bid],M=new Set(ids),L=B.i.filter(q=>M.has(q.id)),n=L.length;if(!T||T===B||!n)return;const cut=B.a.filter(a=>M.has(a.a)!=M.has(a.b)).length;
- const x0=Math.min(...L.map(q=>q.x)),y0=Math.min(...L.map(q=>q.y)),X=T.i.length?Math.min(...T.i.map(q=>q.x)):60,Y=T.i.length?Math.max(...T.i.map(q=>q.y))+280:60;
- pick(null);for(const q of L){q.x+=X-x0;q.y+=Y-y0}T.i.push(...L);T.a.push(...B.a.filter(a=>M.has(a.a)&&M.has(a.b)));B.i=B.i.filter(q=>!M.has(q.id));B.a=B.a.filter(a=>!M.has(a.a)&&!M.has(a.b));
- render();save();toast(`${n==1?'Karte':n+' Karten'} nach „${(T.t||'Board').slice(0,40)}“ verschoben${cut?', '+(cut==1?'1 Pfeil':cut+' Pfeile')+' entfernt':''}`,1)}
+ const[x0,y0]=ext(L);let X=60,Y=60;if(T.i.length){X=1e9;Y=-1e9;for(const q of T.i){X=Math.min(X,q.x);Y=Math.max(Y,q.y+280)}}
+ pick(null);for(const q of L){q.x+=X-x0;q.y+=Y-y0}for(const q of L)T.i.push(q);for(const a of B.a)if(M.has(a.a)&&M.has(a.b))T.a.push(a);B.i=B.i.filter(q=>!M.has(q.id));B.a=B.a.filter(a=>!M.has(a.a)&&!M.has(a.b));gone(M);
+ arrows();vDraw();save();toast(`${n==1?'Karte':n+' Karten'} nach „${(T.t||'Board').slice(0,40)}“ verschoben${cut?', '+(cut==1?'1 Pfeil':cut+' Pfeile')+' entfernt':''}`,1)}
 function img(f,x,y){const no=()=>toast('„'+f.name+'“ ist kein lesbares Bild'),r=new FileReader;r.onerror=no;r.onload=()=>{const im=new Image;im.onerror=no;im.onload=async()=>{const m=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement('canvas'),g=c.getContext('2d');c.width=Math.max(1,im.width*m);c.height=Math.max(1,im.height*m);g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);const s=await picIn(c.toDataURL('image/jpeg',.85));if(S.p.length)put('i',{s},x,y)};im.src=r.result};r.readAsDataURL(f)}
 // Mehrere Bilder nebeneinander statt übereinander
 function imgs(fs,x,y){const v=cur().v,n=Math.min(fs.length,4);if(x==null&&fs.length>1){x=(innerWidth/2-v.x)/v.z-n*130;y=(innerHeight/2-v.y)/v.z-100}fs.forEach((f,i)=>x==null?img(f):img(f,x+i%4*260,y+(i>>2)*220))}
@@ -476,29 +544,31 @@ cv.onpointerdown=e=>{
  e.preventDefault();document.activeElement.blur&&document.activeElement.blur();
  const it=cd&&find(cd.dataset.id),sx=e.clientX,sy=e.clientY;let mv=0,tg=null,held=0,G=[],gs,mq=null,was,o=cd?[it.x,it.y,it.w]:[v.x,v.y];
  if(cd?!add&&(cn||rs||!ms.has(it.id)):!mid&&!add&&!ms.size)pick(cd?it.id:null);
+ // Auswahl um dx, dy gegenüber dem Start versetzen
+ const go=(dx,dy)=>{const g=idx();if(G.x!==g){G.x=g;for(const o of G)o.i=g.by.get(o.q.id)??g.m}for(const o of G){const q=o.q,h=g.D[o.i]-g.Y[o.i];q.x=o.x+dx;q.y=o.y+dy;g.X[o.i]=q.x;g.R[o.i]=q.x+q.w;g.Y[o.i]=q.y;g.D[o.i]=q.y+h;if(o.s){o.s.left=q.x+'px';o.s.top=q.y+'px'}}mb=null};
  const hold=touch&&cd&&!add&&!cn&&!rs?setTimeout(()=>{if(mv)return;held=1;choose([it.id]);if(navigator.vibrate)navigator.vibrate(15)},450):0;
  const move=ev=>{if(ev.pointerId!=e.pointerId)return;const dx=ev.clientX-sx,dy=ev.clientY-sy;if(!mv&&Math.hypot(dx,dy)<4)return;
   if(!mv){mv=1;clearTimeout(hold);if(cd)document.body.classList.add('mv');
-   if(cd&&!cn&&!rs){if(add&&!ms.has(it.id))toggle(it.id);G=chosen().map(find).filter(Boolean).map(q=>({q,s:EL.get(q.id).style,x:q.x,y:q.y}));gs=new Set(G.map(g=>g.q.id));if(!ms.size)cd.classList.add('drag')}
-   else if(!cd&&add&&!touch){was=chosen();mq=document.createElement('div');mq.id='mq';cv.append(mq);G=B.i.map(q=>({id:q.id,x:q.x,y:q.y,r:q.x+q.w,b:q.y+HG(q)}))}
+   if(cd&&!cn&&!rs){if(add&&!ms.has(it.id))toggle(it.id);G=chosen().map(find).filter(Boolean).map(q=>({q,s:EL.get(q.id)?.style,i:ix.by.get(q.id),x:q.x,y:q.y}));gs=new Set(G.map(g=>g.q.id));if(!ms.size)cd.classList.add('drag')}
+   else if(!cd&&add&&!touch){was=chosen();mq=document.createElement('div');mq.id='mq';cv.append(mq);sync_(EL.keys())}
    else if(!cd)cv.classList.add('pan')}
   if(cn){const q=cd.offsetWidth,h=cd.offsetHeight,[px,py]=pt(ev);$('#tmp').setAttribute('d',`M${it.x+q} ${it.y+h/2}L${px} ${py}`);
    const c=document.elementFromPoint(ev.clientX,ev.clientY)?.closest('.card');if(c!==tg){tg&&tg.classList.remove('tg');tg=c&&c!==cd?c:null;tg&&tg.classList.add('tg')}}
   else if(rs){it.w=Math.max(150,o[2]+dx/v.z);cd.style.width=it.w+'px';arrows(it.id)}
-  else if(cd){for(const g of G){g.q.x=g.x+dx/v.z;g.q.y=g.y+dy/v.z;g.s.left=g.q.x+'px';g.s.top=g.q.y+'px'}arrows(gs)}
+  else if(cd){go(dx/v.z,dy/v.z);arrows(gs)}
   else if(mq){const c=cv.getBoundingClientRect(),X=Math.min(sx,ev.clientX),Y=Math.min(sy,ev.clientY),W=Math.abs(dx),H=Math.abs(dy);mq.style.cssText=`left:${X-c.left}px;top:${Y-c.top}px;width:${W}px;height:${H}px`;
-   const[x,y]=pt({clientX:X,clientY:Y}),n=new Set(was);for(const g of G)if(g.x<x+W/v.z&&g.r>x&&g.y<y+H/v.z&&g.b>y)n.add(g.id);if(n.size!=ms.size||[...n].some(i=>!ms.has(i)))choose(n)}
+   const[x,y]=pt({clientX:X,clientY:Y}),n=new Set(was),g=idx(),x1=x+W/v.z,y1=y+H/v.z;for(let i=0;i<g.m;i++)if(g.X[i]<x1&&g.R[i]>x&&g.Y[i]<y1&&g.D[i]>y)n.add(g.q[i].id);let neu=n.size!=ms.size;if(!neu)for(const i of n)if(!ms.has(i)){neu=1;break}if(neu)choose(n)}
   else{v.x=o[0]+dx;v.y=o[1]+dy;view()}};
  const end=()=>{clearTimeout(hold);if(mq)mq.remove();removeEventListener('pointermove',move);removeEventListener('pointerup',up);removeEventListener('pointercancel',stop);cv.classList.remove('pan');cd&&cd.classList.remove('drag');document.body.classList.remove('mv');drag=null;barPos();catchUp()};
  // Abbruch (zweiter Finger, System-Geste): zurück auf den Ausgangspunkt
  const stop=ev=>{if(ev&&ev.pointerId!=e.pointerId)return;end();$('#tmp').removeAttribute('d');tg&&tg.classList.remove('tg');if(!mv||!cur())return;
-  if(mq)choose(was);else if(!cd){v.x=o[0];v.y=o[1];view()}else if(rs){it.w=o[2];cd.style.width=it.w+'px';arrows()}else if(!cn){for(const g of G){g.q.x=g.x;g.q.y=g.y;g.s.left=g.x+'px';g.s.top=g.y+'px'}arrows()}};
+  if(mq)choose(was);else if(!cd){v.x=o[0];v.y=o[1];view()}else if(rs){it.w=o[2];cd.style.width=it.w+'px';sync_([it.id]);arrows()}else if(!cn){go(0,0);arrows()}};
  const up=ev=>{if(ev.pointerId!=e.pointerId)return;end();
   if(cn&&mv){$('#tmp').removeAttribute('d');tg&&tg.classList.remove('tg');const z=document.elementFromPoint(ev.clientX,ev.clientY),c=z&&z.closest('.card');
    if(c&&c!==cd&&!B.a.some(a=>a.a==it.id&&a.b==c.dataset.id)){const a={id:uid(),a:it.id,b:c.dataset.id};B.a.push(a);fa=a.id;arrows()}
    // ins Leere gezogen: dort eine verbundene Notiz anlegen
    else if(!c&&z&&z.closest('#cv')&&Math.hypot(ev.clientX-sx,ev.clientY-sy)>50){const[x,y]=pt(ev),n=put('n',{},x-110,y-30,it.id);focusE(n.id,'t')}}
-  else if(mv||held||mid);
+  else if(mv||held||mid)rs&&sync_([it.id]);
   else if(add&&cd)toggle(it.id);
   else if(!cd)(!add||touch)&&ms.size&&pick(null);
   else if(ms.size)pick(it.id);
@@ -510,7 +580,7 @@ let midT=-1e4;cv.onmousedown=e=>{if(e.button==1)e.preventDefault()};addEventList
 // Zwei Finger: zoomen und verschieben
 const TP=new Map;let pinch=null;
 const span=()=>{const[a,b]=[...TP.values()],r=cv.getBoundingClientRect();return{d:Math.hypot(a.x-b.x,a.y-b.y)||1,x:(a.x+b.x)/2-r.left,y:(a.y+b.y)/2-r.top}};
-cv.addEventListener('pointerdown',e=>{if(e.pointerType!='touch')return;if(e.isPrimary){TP.clear();pinch=null}TP.set(e.pointerId,{x:e.clientX,y:e.clientY});if(TP.size<2)return;
+cv.addEventListener('pointerdown',e=>{if(e.pointerType!='touch')return;if(e.isPrimary){TP.clear();pinch=null}TP.set(e.pointerId,{x:e.clientX,y:e.clientY,c:e.target.closest?.('.card')?.dataset.id});if(TP.size<2)return;
  e.preventDefault();e.stopImmediatePropagation();if(TP.size>2)return;
  if(drag)drag();stopZoom();const v=cur().v,s=span();pinch={v,d:s.d,z:v.z,wx:(s.x-v.x)/v.z,wy:(s.y-v.y)/v.z}},true);
 addEventListener('pointermove',e=>{const p=TP.get(e.pointerId);if(!p)return;p.x=e.clientX;p.y=e.clientY;if(!pinch||!cur()||pinch.v!==cur().v)return;
@@ -519,23 +589,24 @@ for(const n of['pointerup','pointercancel'])addEventListener(n,e=>{if(TP.delete(
 cv.onclick=e=>{const g=e.target.closest('[data-aid]');if(g){pickArrow(g.dataset.aid);return}
  const a=e.target.closest('[data-a]');if(!a)return;const cd=a.closest('.card'),it=find(cd.dataset.id),x=a.dataset.a;if(!it)return;
  if(x=='ck'){it.l[+a.dataset.j].d=a.checked?1:0;a.closest('.li').classList.toggle('done',a.checked);cd.querySelector('.pg i').style.width=pct(it)+'%';save()}
- if(x=='rm'){it.l.splice(+a.dataset.j,1);render();save()}
- if(x=='add'){it.l.push({t:'',d:0});render();focusE(it.id,'i'+(it.l.length-1))}
+ if(x=='rm'){it.l.splice(+a.dataset.j,1);swap(it);save()}
+ if(x=='add'){it.l.push({t:'',d:0});swap(it);focusE(it.id,'i'+(it.l.length-1))}
  if(x=='go'){if(it.k=='b'){S.p.push(it.r);enter()}else if(/^https?:\/\//i.test(it.u||''))open(it.u,'_blank','noopener')}};
-cv.ondblclick=e=>{const cd=e.target.closest('.card');if(cd){if(ms.size)return;const it=find(cd.dataset.id);if(it.k=='b'&&!e.target.closest('[data-e]')){S.p.push(it.r);enter()}return}
+cv.ondblclick=e=>{const cd=e.target.closest('.card');if(cd){if(ms.size)return;const it=find(cd.dataset.id);if(it.k=='b'&&!e.target.closest('[data-e]')){S.p.push(it.r);enter()}else if(lite&&full!=it.id)showCards(new Set([it.id]));return}
  if(e.target.closest('[data-aid]'))return;const[x,y]=pt(e),it=put('n',{},x-110,y-30);focusE(it.id,'t')};
 w.addEventListener('focusout',e=>{const el=e.target,k=el.dataset&&el.dataset.e;if(!k||!el.isConnected)return;el.contentEditable=false;
  const it=find(el.closest('.card').dataset.id);if(!it){catchUp();return}
  commit(el);if(!el.innerText.replace(/\n$/,''))el.textContent='';
  if(k=='t'&&it.k=='b')crumbs();
  if(k=='u'){const o=el._o;el._o=null;el.textContent=it.u;if(!it.t)it.t=hostOf(it.u);if(it.u!==o){it.im='';linkMeta(it)}redo(it)}
+ if(full==it.id){full=null;if(lite)swap(it)}
  catchUp();
  save()});
 w.addEventListener('keydown',e=>{const el=e.target,k=el.dataset&&el.dataset.e;if(!k)return;
  const cd=el.closest('.card'),it=find(cd.dataset.id),j=+k.slice(1);
  if(e.key=='Escape'){e.stopPropagation();el.blur()}// nur das Tippen beenden, die Karte bleibt gewählt
- else if(k[0]=='i'&&e.key=='Enter'&&!e.shiftKey){e.preventDefault();it.l[j].t=el.innerText.trim();it.l.splice(j+1,0,{t:'',d:0});render();focusE(it.id,'i'+(j+1))}
- else if(k[0]=='i'&&e.key=='Backspace'&&!el.innerText.trim()&&it.l.length>1){e.preventDefault();it.l.splice(j,1);render();focusE(it.id,'i'+Math.max(0,j-1))}
+ else if(k[0]=='i'&&e.key=='Enter'&&!e.shiftKey){e.preventDefault();it.l[j].t=el.innerText.trim();it.l.splice(j+1,0,{t:'',d:0});swap(it);focusE(it.id,'i'+(j+1))}
+ else if(k[0]=='i'&&e.key=='Backspace'&&!el.innerText.trim()&&it.l.length>1){e.preventDefault();it.l.splice(j,1);swap(it);focusE(it.id,'i'+Math.max(0,j-1))}
  else if(e.key=='Enter'&&(k=='t'&&it.k!='n'||k=='u')){e.preventDefault();el.blur()}});
 const dlg=()=>isOn('#st')||isOn('#sr'),busyKey=e=>e.target.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)||dlg();
 // Eigene Suche statt der des Browsers, denn die sieht nur das offene Board
@@ -550,8 +621,8 @@ addEventListener('keydown',e=>{if(busyKey(e)||!S.p.length||e.ctrlKey||e.metaKey|
  else if(k=='Escape'){if(isOn('#cm')){hideCm();return}const had=sel||sa||ms.size;pick(null);if(!had){S.p.pop();enter()}}
  else if(k=='f'||k=='F')fit();
  // Pfeiltasten: Karte schieben, ohne Auswahl das Board
- else if(ar&&!e.target.closest('#ki')){e.preventDefault();const n=e.shiftKey?50:10;const L=chosen();if(L.length){for(const id of L){const q=find(id),s=EL.get(id).style;q.x+=ar[0]*n;q.y+=ar[1]*n;s.left=q.x+'px';s.top=q.y+'px'}arrows(new Set(L));barPos()}else{stopZoom();const v=cur().v;v.x-=ar[0]*n*6;v.y-=ar[1]*n*6;view()}saveSoon()}
- else if(k=='Enter'&&it&&e.target===document.body){e.preventDefault();const el=EL.get(sel).querySelector('[data-e]');el&&edit(el)}});
+ else if(ar&&!e.target.closest('#ki')){e.preventDefault();const n=e.shiftKey?50:10;const L=chosen();if(L.length){for(const id of L){const q=find(id),e=EL.get(id);q.x+=ar[0]*n;q.y+=ar[1]*n;if(e){e.style.left=q.x+'px';e.style.top=q.y+'px'}}sync_(L);arrows(new Set(L));barPos()}else{stopZoom();const v=cur().v;v.x-=ar[0]*n*6;v.y-=ar[1]*n*6;view()}saveSoon()}
+ else if(k=='Enter'&&it&&e.target===document.body){e.preventDefault();if(lite)focusE(sel,'t');else{const el=elOf(sel).querySelector('[data-e]');el&&edit(el)}}});
 // Zoom: Ziel-Zoom sammeln und weich hinlaufen; der Punkt unter dem Mauszeiger bleibt stehen
 const ZMIN=.2,ZMAX=3;let zA=null;
 let gl=0;
@@ -588,8 +659,10 @@ addEventListener('paste',e=>{if(performance.now()-midT<300){e.preventDefault();r
  const f=[...e.clipboardData.files].filter(pic);f.length?imgs(f):drop(e.clipboardData.getData('text'))});
 let ip=null;
 const rmB=r=>{S.b[r].i.forEach(q=>q.k=='b'&&rmB(q.r));delete S.b[r]};
+// Vorschau: von großen Boards genügt eine gleichmäßige Auswahl
+const some=(L,n=400)=>{if(L.length<=n)return L;const o=[];for(let i=0;i<n;i++)o.push(L[Math.floor(i*L.length/n)]);return o};
 function home(){const T=(id,i)=>{const B=S.b[id],n=B.i.length;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;B.i.forEach(q=>{x0=Math.min(x0,q.x);y0=Math.min(y0,q.y);x1=Math.max(x1,q.x+q.w);y1=Math.max(y1,q.y+150)});
-  const W=Math.max(x1-x0,700),H=Math.max(y1-y0,300),pv=n?`<svg viewBox="${(x0+x1-W)/2} ${(y0+y1-H)/2} ${W} ${H}">${B.i.map(q=>`<rect x="${q.x}" y="${q.y}" width="${q.w}" height="150" rx="14" style="fill:${cc(q.c)}"/>`).join('')}</svg>`:'';
+  const W=Math.max(x1-x0,700),H=Math.max(y1-y0,300),pv=n?`<svg viewBox="${(x0+x1-W)/2} ${(y0+y1-H)/2} ${W} ${H}">${some(B.i).map(q=>`<rect x="${q.x}" y="${q.y}" width="${q.w}" height="150" rx="14" style="fill:${cc(q.c)}"/>`).join('')}</svg>`:'';
   return`<div class="ht" data-id="${id}" tabindex="0" role="link" aria-label="${esc(B.t||'Board')}" style="--d:${Math.min(i*50,400)}ms"><div class="pv"><div>${pv}</div></div><div class="hb"><div data-e="t" data-p="Board">${esc(B.t)}</div><small>${n} ${n==1?'Element':'Elemente'}</small></div><div class="hr"><button data-h="ed" title="Umbenennen" aria-label="Umbenennen">✎</button><button data-h="rm" title="Löschen" aria-label="Löschen">${ic('del',15)}</button></div></div>`};
  $('#home').innerHTML=`<div class="hw"><h1>Deine Boards</h1><p>Wähle ein Board oder starte ein neues.</p><div class="hg">${S.r.map(T).join('')}<button class="ht hnew" data-h="new" style="--d:${Math.min(S.r.length*50,400)}ms"><b>+</b>Neues Board</button></div></div>`}
 $('#home').onclick=e=>{if(e.target.isContentEditable)return;const b=e.target.closest('[data-h]'),t=e.target.closest('.ht'),h=b&&b.dataset.h;
@@ -624,7 +697,7 @@ $('#fs').onclick=()=>srOpen();
 // Solange das Fenster offen ist, ist der Rest gesperrt; danach geht der Fokus zurück
 let stBack=null;function modal(id,on,foc){const s=$(id);if(isOn(id)==on)return;s.classList.toggle('on',on);for(const e of document.querySelectorAll('#cv,#home,.pn:not(#ts)'))e.inert=on;
  if(on){stBack=document.activeElement;$(foc).focus({preventScroll:true})}else if(stBack&&stBack.isConnected&&!stBack.isContentEditable)stBack.focus({preventScroll:true});hist()}
-const stOn=on=>modal('#st',on,'#st [data-x]'),srOn=on=>modal('#sr',on,'#sq');
+const stOn=on=>modal('#st',on,'#st [data-x]'),srOn=on=>{modal('#sr',on,'#sq');if(!on){srJob++;srQ++;srL=[]}};
 const KEYS=[['Doppelklick','neue Notiz'],['Strg + F','alle Boards durchsuchen'],['Umschalt + Klick','mehrere Karten auswählen'],['Umschalt + Ziehen','Rahmen um Karten aufziehen'],['Strg + A','alle Karten auswählen'],['Strg + V','Text, Link oder Bild einfügen'],['Eingabe','gewählte Karte bearbeiten'],['Pfeiltasten','Auswahl oder Board schieben, mit Umschalt schneller'],['Strg + D','duplizieren'],['Entf','löschen'],['Strg + Z / Y','rückgängig / wiederherstellen'],['Strg + Mausrad','zoomen'],['Strg + 0','100 %'],['F','alles anzeigen'],['Mittlere Maustaste','Board überall verschieben'],['Esc','abwählen, dann zurück']];
 function settings(){const s=S.s,seg=(k,l)=>`<button data-th="${k}" class="${s.theme==k?'on':''}">${l}</button>`;
  $('#st').innerHTML=`<div class="md" role="dialog" aria-modal="true" aria-label="Einstellungen"><div class="mh"><b>Einstellungen</b><button data-x aria-label="Schließen">✕</button></div>
@@ -664,38 +737,46 @@ const hostOf=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){re
 const cc=c=>typeof c=='string'?c:'var(--c'+c+')';
 const lum=h=>{const n=parseInt(h.slice(1),16);return(.299*(n>>16)+.587*(n>>8&255)+.114*(n&255))/255};
 const tx=c=>typeof c=='string'?(lum(c)>.55?'#1d2433':'#fff'):'';
-function redo(it){const el=cur()&&EL.get(it.id);if(!el||el.contains(document.activeElement))return;const t=document.createElement('div');t.innerHTML=card(it,0);el.innerHTML=t.firstChild.innerHTML;arrows()}
+function redo(it){const el=cur()&&EL.get(it.id);if(!el||el.contains(document.activeElement))return;const t=document.createElement('div');t.innerHTML=card(it,0);el.innerHTML=t.firstChild.innerHTML;sync_([it.id]);arrows()}
 async function linkMeta(it){if(!it.u)return;const u=it.u,h=hostOf(u);
  try{const j=(await(await fetch('https://api.microlink.io/?url='+encodeURIComponent(u))).json()).data||{};if(it.u!==u)return;
   if(j.image&&j.image.url&&!ytId(u))it.im=j.image.url;if((!it.t||it.t==h)&&j.title)it.t=j.title;save();redo(it)}catch(e){}}
 // ===== Suche über alle Boards =====
 // Auch zum Verschieben: dann stehen nur Boards zur Wahl. Umlaute, Akzente und Großschreibung spielen keine Rolle.
-const fold=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ß/g,'ss');
-let srM='',srL=[],srR=[],srN=0;
+const fold=t=>/^[\x00-\x7f]*$/.test(t)?t.toLowerCase():t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ß/g,'ss');
+let srM='',srL=[],srR=[],srN=0,srJob=0,srQ=0,srNo=null;
 $('#sr').innerHTML=`<div class="sx" role="dialog" aria-modal="true" aria-label="Suche"><div class="sh"><span id="sg" style="display:flex"></span><input id="sq" type="search" autocomplete="off" spellcheck="false" enterkeyhint="go" role="combobox" aria-expanded="true" aria-controls="sl"><button data-x aria-label="Schließen">✕</button></div><div id="sl" role="listbox" aria-label="Treffer"></div></div>`;
-// Alle Boards mit Pfad und alle Karten mit Text; die Suchform wird einmal beim Öffnen vorbereitet
-function srIndex(){const L=[],seen=new Set,add=(o,t)=>{o.f=fold(t);o.ft=fold(o.t);L.push(o)},go=(id,p)=>{const B=S.b[id];if(!B||seen.has(id))return;seen.add(id);const t=B.t||'Board',path=p?p+' › '+t:t;add({b:id,k:'b',t,p,n:B.i.length,x:[]},t);
-  if(srM!='mv')for(const q of B.i){if(q.k=='b')continue;const x=(q.k=='n'?(q.t||'').split('\n'):[q.t,q.u,...q.l.map(i=>i.t)]).filter(i=>i&&i.trim());if(x.length)add({b:id,id:q.id,k:q.k,t:nameOf(q),p:path,x},x.join('\n'))}
-  for(const q of B.i)if(q.k=='b')go(q.r,path)};S.r.forEach(r=>go(r,''));return L}
+// Alle Boards mit Pfad und alle Karten mit Text. Die Suchform (f) entsteht einmal beim Öffnen, in Portionen, damit die Eingabe auch bei sehr vielen Karten flüssig bleibt.
+const srText=q=>q.k=='n'?q.t||'':[q.t,q.u,...q.l.map(i=>i.t)].filter(Boolean).join('\n');
+function*srIndex(L){const seen=new Set;function*go(id,p){const B=S.b[id];if(!B||seen.has(id))return;seen.add(id);const t=B.t||'Board',path=p?p+' › '+t:t;L.push({b:id,k:'b',t,p,n:B.i.length,f:fold(t)});yield;
+  if(srM!='mv')for(const q of B.i){if(q.k=='b')continue;const x=srText(q);if(x.trim()){L.push({b:id,q,k:q.k,p:path,f:fold(x)});yield}}
+  for(const q of B.i)if(q.k=='b')yield*go(q.r,path)}for(const r of S.r)yield*go(r,'')}
+// Arbeit in Stücken von höchstens 10 ms; job bricht ab, sobald ein neuer beginnt
+const slice=(it,step,done,alive)=>{const go=()=>{if(!alive())return;const t=performance.now();let n=0,r;while(!(r=it.next()).done)if(!(++n&255)&&performance.now()-t>10)break;if(r.done)done();else{step();setTimeout(go)}};go()};
 // Fundstellen hervorheben; ix ordnet jedes Zeichen der Suchform dem Original zu
 function hl(t,W){let n='',o='',on=0;const ix=[],m=[];for(let i=0;i<t.length;i++){const c=fold(t[i]);for(let k=0;k<c.length;k++)ix.push(i);n+=c}
  for(const q of W)for(let i=n.indexOf(q);i>=0;i=n.indexOf(q,i+q.length))for(let k=0;k<q.length;k++)m[ix[i+k]]=1;
  let a=0;for(let i=0;i<=t.length;i++)if(i==t.length||!!m[i]!=on){if(i>a)o+=on?`<mark>${esc(t.slice(a,i))}</mark>`:esc(t.slice(a,i));a=i;on=!!m[i]}return o}
-function srOpen(mode=''){srM=mode;hideCm();const e=document.activeElement;if(e&&e.isContentEditable)e.blur();
- srL=srIndex();if(mode=='mv'){// nicht aufs selbe Board und nicht in ein mitverschobenes Unterboard
-  const no=new Set([S.p[S.p.length-1]]),go=r=>{if(no.has(r)||!S.b[r])return;no.add(r);S.b[r].i.forEach(q=>q.k=='b'&&go(q.r))};chosen().map(find).forEach(q=>q.k=='b'&&go(q.r));srL=srL.filter(o=>!no.has(o.b))}
- const q=$('#sq');q.value='';q.placeholder=mode=='mv'?'Verschieben nach …':'Boards und Karten durchsuchen';q.setAttribute('aria-label',q.placeholder);$('#sg').innerHTML=ic(mode||'find',19);srFind();srSize();srOn(true)}
-function srFind(){const q=fold($('#sq').value.trim()),W=q.split(/\s+/).filter(Boolean);let L=srL;
- if(W.length){L=[];for(const o of srL)if(W.every(x=>o.f.includes(x))){o.s=(o.ft.startsWith(q)?0:W.every(x=>o.ft.includes(x))?1:2)+(o.k=='b'?0:.5);L.push(o)}L.sort((a,b)=>a.s-b.s)}else L=L.filter(o=>o.k=='b');
- const all=L.length;srR=L.slice(0,60);if(srM=='mv')srR.push({neu:1});srN=0;
+function srOpen(mode=''){srM=mode;srDone=0;hideCm();const e=document.activeElement;if(e&&e.isContentEditable)e.blur();
+ srNo=null;if(mode=='mv'){// nicht aufs selbe Board und nicht in ein mitverschobenes Unterboard
+  const no=new Set([S.p[S.p.length-1]]),go=r=>{if(no.has(r)||!S.b[r])return;no.add(r);S.b[r].i.forEach(q=>q.k=='b'&&go(q.r))};chosen().map(find).forEach(q=>q.k=='b'&&go(q.r));srNo=no}
+ const job=++srJob,L=srL=[];let shown=0;
+ const q=$('#sq');q.value='';q.placeholder=mode=='mv'?'Verschieben nach …':'Boards und Karten durchsuchen';q.setAttribute('aria-label',q.placeholder);$('#sg').innerHTML=ic(mode||'find',19);
+ const it=srIndex(L);slice(it,()=>{if(!shown){shown=1;srFind()}},()=>{srDone=1;srFind()},()=>job==srJob);if(!shown&&!srDone)srFind();srSize();srOn(true)}
+let srDone=0;
+function srFind(){const q=fold($('#sq').value.trim()),W=q.split(/\s+/).filter(Boolean),job=++srQ;if(!W.length){const L=srL.filter(o=>o.k=='b'&&!(srNo&&srNo.has(o.b)));srDraw(L.slice(0,60),L.length,W);return}
+ // Sechs Güteklassen statt Sortieren: Titel beginnt so, Titel enthält, Text enthält; Boards jeweils vor Karten
+ const G=[[],[],[],[],[],[]];let all=0,n=0;const best=()=>{const o=[];for(const g of G)for(const x of g)if(o.length<60)o.push(x);return o};
+ slice((function*(){for(const o of srL){if(!(srNo&&srNo.has(o.b))&&W.every(x=>o.f.includes(x))){const t=o.k=='b'?o.f:fold(nameOf(o.q)),g=G[(t.startsWith(q)?0:W.every(x=>t.includes(x))?1:2)*2+(o.k=='b'?0:1)];all++;if(g.length<60)g.push(o)}yield}})(),()=>{if(!n++)srDraw(best(),all,W,1)},()=>srDraw(best(),all,W,!srDone),()=>job==srQ)}
+function srDraw(L,all,W,busy){srR=L;if(srM=='mv')srR.push({neu:1});srN=0;
  $('#sl').innerHTML=(W.length?'':`<p style="padding-bottom:4px;font-size:12.5px">${srM=='mv'?chosen().length==1?'1 Karte verschieben nach':chosen().length+' Karten verschieben nach':'Boards'}</p>`)+srR.map((o,i)=>{if(o.neu)return`<div class="si" role="option" id="si${i}" data-n="${i}">${ic('plus',18)}<span><b>Neues Board${W.length?` „${esc($('#sq').value.trim())}“`:''}</b></span></div>`;
-  let x=W.length&&o.x.find(l=>l!=o.t&&W.some(q=>fold(l).includes(q)))||'';if(x){const f=fold(x),at=Math.min(...W.map(q=>f.indexOf(q)).filter(i=>i>=0));if(at>50)x='… '+x.slice(at-30);x=x.slice(0,160)}
+  if(o.q)o.t=nameOf(o.q);let x=W.length&&o.q&&srText(o.q).split('\n').find(l=>l!=o.t&&W.some(q=>fold(l).includes(q)))||'';if(x){const f=fold(x),at=Math.min(...W.map(q=>f.indexOf(q)).filter(i=>i>=0));if(at>50)x='… '+x.slice(at-30);x=x.slice(0,160)}
   return`<div class="si" role="option" id="si${i}" data-n="${i}">${ic(o.k,18)}<span><b>${hl(o.t.slice(0,160),W)}</b>${x?`<small>${hl(x,W)}</small>`:''}<small>${o.k=='b'?(o.p?esc(o.p)+' · ':'')+(o.n==1?'1 Element':o.n+' Elemente'):esc(o.p)}</small></span></div>`}).join('')
-  +(all>60?`<p>${all-60} weitere Treffer. Tippe mehr, um sie einzugrenzen.</p>`:W.length&&!all?`<p>${srM=='mv'?'Kein Board mit diesem Namen.':`Nichts gefunden für „${esc($('#sq').value.trim())}“.`}</p>`:'');$('#sl').scrollTop=0;srMark()}
+  +(busy?'<p>Suche läuft …</p>':all>60?`<p>${(all-60).toLocaleString('de-DE')} weitere Treffer. Tippe mehr, um sie einzugrenzen.</p>`:W.length&&!all?`<p>${srM=='mv'?'Kein Board mit diesem Namen.':`Nichts gefunden für „${esc($('#sq').value.trim())}“.`}</p>`:'');$('#sl').scrollTop=0;srMark()}
 function srMark(){const s=$('#sl');s.querySelectorAll('.si').forEach((e,i)=>{e.classList.toggle('on',i==srN);e.setAttribute('aria-selected',i==srN)});const e=$('#si'+srN);if(e){$('#sq').setAttribute('aria-activedescendant',e.id);e.scrollIntoView({block:'nearest'})}else $('#sq').removeAttribute('aria-activedescendant')}
 function srGo(i){const o=srR[i];if(!o)return;const name=$('#sq').value.trim();srOn(false);
  if(srM=='mv'){let id=o.b;if(o.neu){id=uid();S.b[id]={t:name.slice(0,80)||'Neues Board',i:[],a:[],v:{x:300,y:200,z:1}};S.r.push(id)}moveTo(id,chosen());return}
- if(o.id)vJump(o.id);else{const p=pathTo(o.b);if(p){S.p=p;enter()}}}
+ if(o.q)vJump(o.q.id,o.b);else{const p=pathTo(o.b);if(p){S.p=p;enter()}}}
 const srSize=()=>$('#sr').style.setProperty('--vh',(window.visualViewport?visualViewport.height:innerHeight)+'px');
 if(window.visualViewport)visualViewport.addEventListener('resize',srSize);
 $('#sq').oninput=srFind;
@@ -805,7 +886,7 @@ function kiParse(t){let p;try{p=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf(
   links:a(p.verbindungen).slice(0,60).map(v=>({a:s(v.von,20),b:s(v.nach,20)}))}}
 
 // --- Schaubild: neue Karten anordnen, ohne vorhandene zu überdecken
-const HG=e=>{const el=EL.get(e.id);return el?el.offsetHeight:150};
+const HG=e=>{const el=EL.get(e.id);if(el)return el.offsetHeight;const x=ix,i=x&&x.by.get(e.id);return i!==undefined&&x&&x.q[i]===e?x.D[i]-x.Y[i]:150};
 function layout(B,neu,form,center){const H=new Map(B.i.map(q=>[q.id,HG(q)])),isNew=new Set(neu.map(q=>q.id)),by=new Map(B.i.map(q=>[q.id,q]));
  const area=viewArea(),tall=innerHeight>innerWidth,nb=new Map(neu.map(q=>[q.id,[]])),hasIn=new Set,anchor=new Map;
  for(const a of B.a){if(isNew.has(a.a)&&isNew.has(a.b)){nb.get(a.a).push(a.b);nb.get(a.b).push(a.a);hasIn.add(a.b)}
@@ -846,11 +927,11 @@ function layout(B,neu,form,center){const H=new Map(B.i.map(q=>[q.id,HG(q)])),isN
  if(lose.length){const cols=Math.min(lose.length,tall?1:3),ys=Array(cols).fill(0),P=new Map;for(const id of lose){const c=ys.indexOf(Math.min(...ys));P.set(id,{x:c*320,y:ys[c]});ys[c]+=H.get(id)+36}drop(P,...mid)}}
 // Freie Fläche neben bzw. über dem Sprach-Tab
 function viewArea(){const t=$('#tb').getBoundingClientRect();let x=t.width&&t.width<100?t.right:0,y=70,r=innerWidth,b=innerHeight-20;const p=$('#ki');if(p.classList.contains('on')){const q=p.getBoundingClientRect();q.width>innerWidth*.8?b=q.top:r=q.left}return{x,y,w:Math.max(120,r-x),h:Math.max(100,b-y)}}
-function showCards(ids){const B=cur();if(!B)return;const L=B.i.filter(q=>ids.has(q.id));if(!L.length)return;
- const x0=Math.min(...L.map(q=>q.x)),y0=Math.min(...L.map(q=>q.y)),x1=Math.max(...L.map(q=>q.x+q.w)),y1=Math.max(...L.map(q=>q.y+HG(q))),a=viewArea(),z=Math.min(1,Math.max(ZMIN,Math.min((a.w-60)/(x1-x0),(a.h-50)/(y1-y0))));
+function showCards(ids){const B=cur();if(!B)return;const x=idx();sync_(EL.keys());let E=[1e9,1e9,-1e9,-1e9];if(ids)E=ext([...ids].map(find).filter(Boolean));else for(let i=0;i<x.m;i++)if(x.q[i]){E[0]=Math.min(E[0],x.X[i]);E[1]=Math.min(E[1],x.Y[i]);E[2]=Math.max(E[2],x.R[i]);E[3]=Math.max(E[3],x.D[i])}if(E[2]<E[0])return;
+ const[x0,y0,x1,y1]=E,a=viewArea(),z=Math.min(1,Math.max(ZMIN,Math.min((a.w-60)/(x1-x0),(a.h-50)/(y1-y0))));
  glide({x:a.x+a.w/2-(x0+x1)/2*z,y:a.y+a.h/2-(y0+y1)/2*z,z})}
 function glide(to){stopZoom();const B=cur(),v=B.v,f={...v},t0=performance.now();if(!S.s.anim||matchMedia('(prefers-reduced-motion:reduce)').matches){Object.assign(v,to);view();saveSoon();return}
- const step=t=>{const k=Math.min(1,Math.max(0,(t-t0)/450)),e=1-(1-k)**3;for(const p of['x','y','z'])v[p]=f[p]+(to[p]-f[p])*e;if(cur()!==B){gl=0;return}view();if(k<1)gl=requestAnimationFrame(step);else{gl=0;saveSoon()}};gl=requestAnimationFrame(step)}
+ const step=t=>{const k=Math.min(1,Math.max(0,(t-t0)/450)),e=1-(1-k)**3;if(cur()!==B){gl=0;return}for(const p of['x','y','z'])v[p]=f[p]+(to[p]-f[p])*e;view();if(k<1)gl=requestAnimationFrame(step);else{gl=0;saveSoon()}};gl=requestAnimationFrame(step)}
 
 // --- Plan aufs Board bringen (ein Rückgängig-Schritt)
 function kiApply(p,c){const nb=p.board=='neu'||!c.bid;let bid=c.bid;const refs=nb?new Map:new Map(c.refs);
@@ -874,7 +955,7 @@ function kiApply(p,c){const nb=p.board=='neu'||!c.bid;let bid=c.bid;const refs=n
  S.p=pathTo(bid);unsel();document.body.classList.remove('home');crumbs();
  hot=new Set([...rows.map(r=>r.id),...linked]);
  if(neu.length){render();layout(B,neu,p.form,refs.get(p.zentrum))}
- fresh=new Set(neu.map(q=>q.id));if(links)fa='all';render();save();hideHint();showCards(hot);vT=bid;hist();
+ fresh=new Set(neu.map(q=>q.id));if(links)fa='all';ix=null;render();save();hideHint();showCards(hot);vT=bid;hist();
  return{rows,links,bid,nb,snap:last}}
 
 // --- Ablauf
@@ -929,7 +1010,7 @@ function vOpen(){pan.classList.add('on');document.body.classList.add('vo');hideH
 function vClose(){if(listen||rec)mic(0);window.speechSynthesis?.cancel();talk=0;pan.classList.remove('on');document.body.classList.remove('vo');if(hot.size){hot.clear();w.querySelectorAll('.hot').forEach(e=>e.classList.remove('hot'))}barPos();hist()}
 const vLive=()=>{const l=$('#kv');if(l){const t=[pending(),interim].filter(Boolean).join(' ');if(t&&!vWas)ko.scrollTop=0;vWas=t;l.textContent=t||(listen?'Erzähl einfach los …':'')}};let vWas='',vN=0;
 // Übersichtskarte des betroffenen Boards: bearbeitete Karten hervorgehoben, Verbindungen als Linien
-function vMap(B){if(!B.i.length)return'<div class="ke">Noch leer</div>';let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const h=q=>B===cur()?HG(q):150;for(const q of B.i){x0=Math.min(x0,q.x);y0=Math.min(y0,q.y);x1=Math.max(x1,q.x+q.w);y1=Math.max(y1,q.y+h(q))}
+function vMap(B){if(!B.i.length)return'<div class="ke">Noch leer</div>';if(B.i.length>ALL){const L=[...new Set([...some(B.i),...B.i.filter(q=>hot.has(q.id))])],I=new Set(L.map(q=>q.id));B={i:L,a:B.a.filter(a=>I.has(a.a)&&I.has(a.b))}}let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const h=HG;for(const q of B.i){x0=Math.min(x0,q.x);y0=Math.min(y0,q.y);x1=Math.max(x1,q.x+q.w);y1=Math.max(y1,q.y+h(q))}
  const W=Math.max(x1-x0,700)+60,H=Math.max(y1-y0,300)+60,by=new Map(B.i.map(q=>[q.id,q])),any=B.i.some(q=>hot.has(q.id));
  return`<svg viewBox="${(x0+x1-W)/2} ${(y0+y1-H)/2} ${W} ${H}">${B.a.map(a=>{const p=by.get(a.a),q=by.get(a.b);return p&&q?`<line x1="${p.x+p.w/2}" y1="${p.y+h(p)/2}" x2="${q.x+q.w/2}" y2="${q.y+h(q)/2}" class="${hot.has(p.id)||hot.has(q.id)?'h':''}"/>`:''}).join('')}${B.i.map(q=>`<rect data-j="${q.id}" x="${q.x}" y="${q.y}" width="${q.w}" height="${h(q)}" rx="14" class="${hot.has(q.id)?'h':any?'d':''}" style="fill:${cc(q.c)}"/>`).join('')}</svg>`}
 function vRow(r,B){const it=B&&B.i.find(q=>q.id==r.id),nm=id=>{const q=B.i.find(q=>q.id==id);return q&&esc(nameOf(q))};
@@ -949,7 +1030,7 @@ function vDraw(){if(!pan.classList.contains('on'))return;const st_=vPhase||(list
   +(B?`<div class="kg"><button data-v="board"><small>${vBusy?'Arbeitet an':'Betroffenes Board'}</small><b>${esc(pathName(bid))}</b></button>${vMap(B)}</div>`:'<div class="kg"><button disabled><small>Betroffenes Board</small><b>Wird neu angelegt</b></button></div>')
   +(steps||'<p class="nt">Erzähl von deiner Idee. Nach jeder Sprechpause macht der Assistent daraus kurze Karten und verbindet sie. Du kannst auch sagen: „Mach ein neues Board“, „Mach daraus Aufgaben“ oder „Verbinde das mit …“.</p>');
  ko.scrollTop=top;vLive()}
-function vJump(id){const bid=Object.keys(S.b).find(b=>S.b[b].i.some(q=>q.id==id)),p=bid&&pathTo(bid);if(!p)return;if(S.p[S.p.length-1]!=bid){S.p=p;enter()}pick(id);showCards(new Set([id]))}
+function vJump(id,b_){const bid=b_||Object.keys(S.b).find(b=>S.b[b].i.some(q=>q.id==id)),p=bid&&pathTo(bid);if(!p)return;if(S.p[S.p.length-1]!=bid){S.p=p;enter()}pick(id);showCards(new Set([id]))}
 $('#vb').onclick=()=>{vOpen();if(SR&&kiReady())mic(1)};
 pan.onclick=e=>{const j=e.target.closest('[data-j]');if(j){j.dataset.j&&vJump(j.dataset.j);return}
  const r=e.target.closest('[data-r]');if(r){const s=vLog.splice(+r.dataset.r,1)[0];if(s)vSay(s.text);return}
@@ -995,7 +1076,7 @@ function build(){const d={b:{},r:[]},I=new Map,own=new Map(pics(S).filter(q=>isP
   else if(t=='a'&&okId(id)&&Array.isArray(v)&&okId(v[0])&&okId(v[1]))I.set(k,[b,{id,a:v[0],b:v[1]}])}
  for(const[n,[b,q]]of I){const B=d.b[b];if(!B)continue;if(n[0]=='a'&&n[1]=='/')B.a.push(q);else{if(q.k=='i'&&!q.s&&own.has(q.id))q.s=own.get(q.id);if(okItem(q))B.i.push(q)}}
  tree(d,1);
- for(const B of Object.values(d.b)){const x=Math.min(...B.i.map(q=>q.x),1e9),y=Math.min(...B.i.map(q=>q.y),1e9);B.v=B.i.length?{x:(innerWidth>640?130:30)-x,y:110-y,z:1}:{x:300,y:200,z:1}}
+ for(const B of Object.values(d.b)){const[x,y]=ext(B.i);B.v=B.i.length?{x:(innerWidth>640?130:30)-x,y:110-y,z:1}:{x:300,y:200,z:1}}
  return d}
 // Eigene Änderungen seit dem letzten Mal mit Zeitstempel versehen; at=1 beim Beitritt, damit die Ablage bei gleichen Karten gewinnt
 function stamp(at){const F=flat(S);let n=0;for(const k of new Set([...Object.keys(F),...Object.keys(syM)])){if(k[0]=='p')continue;const v=k in F?F[k]:null;if(J(v)!==J(val(k))){if(v===null&&!syM[k])continue;syM[k]=[at||(syClock=Math.max(Date.now(),syClock+1)),v];n++}}if(n)syDirty=1;return n}
@@ -1004,8 +1085,8 @@ const syOld=e=>e[1]===null&&Date.now()-e[0]>180*864e5;
 // Fremde Änderungen übernehmen, auch in den Verlauf, damit Rückgängig sie nicht löscht
 function take(){let n=0,p=0;for(const k in syR){const e=syR[k];if(!Array.isArray(e)||!okNum(e[0])||syOld(e)||!newer(e,syM[k]))continue;if(J(e[1])!==J(val(k)))k[0]=='p'?p++:n++;syM[k]=e;syDirty=1;syClock=Math.max(syClock,e[0])}
  if(n){const b=JSON.parse(J({b:S.b,r:S.r})),t=J(build()),get=()=>JSON.parse(t),m=s=>{const d=JSON.parse(s);merge(d,b,get());return snapOf(d)};
-  U=U.map(m);R=R.map(m);last=m(last);merge(S,b,get());persist();refresh()}
- if(p)showPics()}
+  rebase(m);merge(S,b,get());ix=null;persist();refresh()}
+ if(p)showPics(1)}
 async function syPull(){const r=await gh('/'+sy.id,syTag?{headers:{'If-None-Match':syTag}}:{});if(!r)return;const t=joinUp(r.j.files,'stand');if(!t)throw new Error('In der Ablage liegt kein Whiteboard.');syR=await unseal(t);syFiles=Object.keys(r.j.files);syTag=r.tag}
 async function syPush(){const M={};for(const k in syM)if(!syOld(syM[k]))M[k]=syM[k];if(!Object.keys(M).some(k=>newer(M[k],syR[k])))return;
  const f=cutUp('stand',await seal(M));for(const n of syFiles)if(n.startsWith('stand.')&&!f[n])f[n]=null;
