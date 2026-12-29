@@ -28,6 +28,14 @@ Keep your phone and PC in step without a server of mine. Set it up once under se
 
 Changes from both devices are merged per card. If both change the same thing, the newer change wins. Settings and AI keys are not synced.
 
+## Large boards
+
+Boards with more than 400 cards only draw what is on screen, and below 40% zoom they switch to an overview with large titles. In a test, a board with one million cards and 50,000 images still moved at 60 frames per second.
+
+Saving is the limit: The browser gives the app about 5 MB for all boards together, which is roughly 24,000 written cards. Images are stored separately and don't count. The app warns you when the space is full.
+
+To test your own device, open `stresstest.html` on your web address. It uses made-up cards and never touches your boards.
+
 ## Your data
 
 Boards are stored in your browser (`localStorage`, images in IndexedDB). There is no server of mine behind it. Exported backups include your images. API keys are stored in the same browser and are never part of a backup.
