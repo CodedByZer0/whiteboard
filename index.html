@@ -32,6 +32,8 @@ g:hover>.ln,.ln.sl{stroke:var(--ac);stroke-width:2.6}
 .card.out{animation:po .18s forwards;pointer-events:none}
 .card:hover{box-shadow:0 2px 4px #1d24331a,0 12px 28px #1d243318}
 .card.sel{z-index:5;box-shadow:0 0 0 2px var(--ac),0 12px 30px #1d243320}
+.card.ms{z-index:5;box-shadow:0 0 0 2.5px var(--ac),0 8px 22px #1d243320}
+#mq{position:absolute;border:1.5px solid var(--ac);border-radius:4px;background:color-mix(in srgb,var(--ac),transparent 88%);pointer-events:none;z-index:7}
 .card.drag{z-index:9999;transform:scale(1.03) rotate(-.7deg);box-shadow:0 20px 44px #1d243336;transition:box-shadow .2s,transform .2s var(--sp)}
 .card.tg{box-shadow:0 0 0 3px #0b8f7e77}
 [data-e],[contenteditable=true]{outline:0}
@@ -76,7 +78,8 @@ body.hs:not(.home) #sb{display:flex;animation:fi .15s}.mv #sb{opacity:0;pointer-
 #sb button:not(.cd):hover{background:var(--hov);color:var(--ink)}
 #sb .cd{width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 1.5px #1d243340;margin:0 1px;transition:transform .15s}#sb .cd:hover{transform:scale(1.2)}#sb .cd.on{outline:2px solid var(--ac);outline-offset:2px}
 .pn{position:fixed;background:var(--pnb);box-shadow:0 2px 4px #1d243312,0 10px 30px #1d24331c;border-radius:16px}
-#top{left:16px;top:16px;display:flex;align-items:center;gap:2px;padding:6px 10px 6px 6px;animation:pop .6s var(--sp) backwards}
+#top{left:16px;top:16px;max-width:calc(100vw - 188px);display:flex;align-items:center;gap:2px;padding:6px 10px 6px 6px;animation:pop .6s var(--sp) backwards}
+#cr{min-width:0}.cr{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lg,.sp{flex:none}
 .lg,.bk,button.cr{border:0;padding:0;font:inherit}
 .lg{flex:none;width:30px;height:30px;border-radius:9px;background:var(--ink);display:grid;place-content:center;color:var(--bg);margin-right:6px;cursor:pointer}
 .cr,button.cr{padding:5px 9px;background:none;border-radius:8px;cursor:pointer;color:var(--mut);font-weight:500;transition:.15s}
@@ -122,6 +125,15 @@ body.hs:not(.home) #sb{display:flex;animation:fi .15s}.mv #sb{opacity:0;pointer-
 .mi{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:8px 10px;border-radius:9px;font:600 13.5px Manrope,sans-serif;color:var(--ink);cursor:pointer;text-align:left;transition:background .15s}
 .mi:hover:not(:disabled){background:var(--hov)}.mi:disabled{color:var(--mut);cursor:default}
 .mi svg{color:var(--ic)}.mi em{margin-left:auto;font-size:11px;font-style:normal;background:var(--ov);padding:1px 8px;border-radius:99px}
+#sb .nr{padding:0 8px 0 6px;font-size:13px;color:var(--ink)}
+/* Suche: Eingabe oben, Treffer darunter; --vh ist die Höhe ohne Bildschirmtastatur */
+#sr{position:fixed;inset:0;display:none;justify-items:center;align-items:start;padding-top:min(12vh,90px);background:#0b0f1a66;z-index:60}#sr.on{display:grid;animation:fi .15s}
+.sx{display:flex;flex-direction:column;width:min(600px,92vw);max-height:calc(var(--vh,100vh) - min(12vh,90px) - 24px);background:var(--card);border-radius:18px;box-shadow:0 30px 80px #0006;overflow:hidden}
+.sh{display:flex;align-items:center;gap:10px;padding:8px 10px 8px 16px;border-bottom:1px solid var(--ov);color:var(--ic)}.sh svg{flex:none}.sh button{flex:none;width:36px;height:36px;border:0;border-radius:9px;background:none;color:var(--ic);cursor:pointer}.sh button:hover{background:var(--hov)}
+#sq{flex:1;min-width:0;height:40px;border:0;outline:0;background:none;color:var(--ink);font:500 16px Manrope,sans-serif}#sq::-webkit-search-cancel-button{display:none}
+#sl{overflow:auto;padding:6px;overscroll-behavior:contain}#sl p{margin:0;padding:14px 12px;color:var(--mut)}
+.si{display:flex;gap:12px;align-items:flex-start;padding:9px 12px;border-radius:11px;cursor:pointer}.si.on{background:var(--hov)}.si svg{flex:none;margin-top:1px;color:var(--ic)}.si>span{flex:1;min-width:0}
+.si b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.si small{display:block;font-size:12.5px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.si mark{background:color-mix(in srgb,var(--ac),transparent 72%);color:inherit;border-radius:3px}
 .kb1{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:10px 0 0;font-size:13px}.kb1 dt{font-weight:600}.kb1 dd{margin:0;color:var(--mut)}
 #st{position:fixed;inset:0;display:none;place-items:center;background:#0b0f1a66;backdrop-filter:blur(3px);z-index:60}
 #st.on{display:grid;animation:fi .2s}@keyframes fi{from{opacity:0}}
@@ -208,8 +220,10 @@ body.hs:not(.home) #sb{display:flex;justify-content:center;gap:clamp(3px,1.4vw,8
 body.vo #tb,body.vo.hs:not(.home) #sb,.vo #zm{display:none}
 #ki{left:0;right:0;top:auto;bottom:0;width:auto;height:52dvh;border-radius:20px 20px 0 0}.kb2{padding-bottom:var(--sb)}
 }
+@media(max-width:640px){#tg{display:none!important}#sr{padding-top:0}.sx{width:100vw;max-height:var(--vh,100dvh);border-radius:0 0 18px 18px;padding-top:env(safe-area-inset-top)}}
 /* Handy quer: Werkzeuge links unten, Verlauf rechts daneben */
 @media(max-height:500px) and (pointer:coarse) and (orientation:landscape){
+#top{max-width:calc(100vw - var(--sl) - var(--sr) - 154px)}#sr{padding-top:8px}.sx{max-height:calc(var(--vh,100dvh) - 16px)}
 #tb,#sb{right:auto;width:min(348px,calc(100vw - 236px));height:56px}#vb{left:calc(var(--sl) + min(348px,100vw - 236px) + 8px);bottom:calc(var(--sb) + 4px);width:48px;height:48px}#ki{left:auto;right:0;top:0;height:auto;width:min(400px,52vw);border-radius:20px 0 0 20px;padding-right:env(safe-area-inset-right)}.kg svg{height:110px}#tb button{height:46px;gap:1px}#zm{bottom:calc(var(--sb) + 4px)}#hn{width:min(610px,calc(100vw - 24px))}
 body.hs:not(.home) #sb{gap:4px}#sb .cd{width:26px;height:26px}#sb button:not(.cd){min-width:38px;height:44px}
 }
@@ -221,18 +235,19 @@ body.hs:not(.home) #sb{gap:4px}#sb .cd{width:26px;height:26px}#sb button:not(.cd
 <div class="pn" id="sb"></div>
 <div class="pn" id="zm"><button data-h="u" title="Rückgängig (Strg+Z)">↶</button><button data-h="r" title="Wiederherstellen (Strg+Y)">↷</button><s style="width:1px;height:18px;background:var(--ov);margin:0 4px"></s><button data-z="-1" title="Verkleinern">−</button><button data-z="0" id="zp" title="100 %, nochmal: alles anzeigen">100%</button><button data-z="1" title="Vergrößern">+</button><button data-z="f" title="Alles anzeigen (F)"></button></div>
 <div class="pn gone" id="hn"><span>Rechtsklick: Menü &nbsp;·&nbsp; Doppelklick: neue Notiz &nbsp;·&nbsp; Punkt am Kartenrand ziehen: Pfeil oder neue Notiz</span><button title="Tipps nicht mehr zeigen" aria-label="Tipps nicht mehr zeigen">✕</button></div>
-<div class="pn" id="tr"></div><div class="pn" id="cm"></div><div id="st"></div><div class="pn" id="ts" role="status"></div>
+<div class="pn" id="tr"></div><div class="pn" id="cm"></div><div id="st"></div><div id="sr"></div><div class="pn" id="ts" role="status"></div>
 <input type="file" id="fi" accept="image/*" multiple hidden><input type="file" id="fj" accept=".json" hidden>
 <script nonce="wb">
 // iOS zoomt sonst beim Tippen in kleine Schrift hinein und verschiebt die Leisten
 if(/iP(hone|ad|od)/.test(navigator.userAgent)||navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1)document.querySelector('meta[name=viewport]').content+=',maximum-scale=1';
 const $=s=>document.querySelector(s),cv=$('#cv'),w=$('#w'),wo=$('#wo');
 const CL=['#ffffff','#fff1a8','#ffd3dc','#c8ecd6','#cde3ff','#e4d8ff'],DW={n:220,t:260,c:280,i:240,l:290,b:200};
-const IC={fit:'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5',turn:'M5 8h13l-3-3M19 16H6l3 3',n:'M5 4h14v12l-4 4H5zM15 20v-4h4',t:'M4 5h5v5H4zM5 7.5l1.2 1.2L8 6.5M12 7h8M4 14h5v5H4zM12 16.5h8',c:'M4 4h6v16H4zM14 4h6v10h-6z',i:'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9h.01',l:'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1',b:'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',dup:'M8 8h11v11H8zM5 15V5h10',del:'M5 7h14M10 11v6M14 11v6M7 7l1 12h8l1-12M9 7V4h6v3',back:'M15 5l-7 7 7 7',mic:'M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3',stop:'M7 7h10v10H7z',send:'M5 12h14M13 6l6 6-6 6',laut:'M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12',leise:'M4 9v6h4l5 4V5L8 9zM17 10l4 4M21 10l-4 4',lg:'M5 6h14M5 12h9M5 18h12',sun:'M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z',moon:'M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z',set:'M4 7h10M18 7h2M4 17h2M10 17h10M14 4v6M6 14v6'};
+const IC={find:'M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM15.5 15.5L20 20',mv:'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM8.5 13H15M12.5 10.5L15 13l-2.5 2.5',pal:'M12 3.5s6 6.2 6 10.5a6 6 0 0 1-12 0c0-4.3 6-10.5 6-10.5z',all:'M4 4h16v16H4zM8 12l3 3 5-6',no:'M6 6l12 12M18 6L6 18',plus:'M12 5v14M5 12h14',fit:'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5',turn:'M5 8h13l-3-3M19 16H6l3 3',n:'M5 4h14v12l-4 4H5zM15 20v-4h4',t:'M4 5h5v5H4zM5 7.5l1.2 1.2L8 6.5M12 7h8M4 14h5v5H4zM12 16.5h8',c:'M4 4h6v16H4zM14 4h6v10h-6z',i:'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9h.01',l:'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1',b:'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',dup:'M8 8h11v11H8zM5 15V5h10',del:'M5 7h14M10 11v6M14 11v6M7 7l1 12h8l1-12M9 7V4h6v3',back:'M15 5l-7 7 7 7',mic:'M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3',stop:'M7 7h10v10H7z',send:'M5 12h14M13 6l6 6-6 6',laut:'M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12',leise:'M4 9v6h4l5 4V5L8 9zM17 10l4 4M21 10l-4 4',lg:'M5 6h14M5 12h9M5 18h12',sun:'M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z',moon:'M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z',set:'M4 7h10M18 7h2M4 17h2M10 17h10M14 4v6M6 14v6'};
 const ic=(n,s=20)=>`<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${IC[n]}"/></svg>`;
 const uid=()=>Math.random().toString(36).slice(2,9),rnd=(a,b)=>a+Math.random()*(b-a);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-let S,sel=null,sa=null,fresh=new Set,fa=null,st;
+// sel: gewählte Karte, sa: gewählter Pfeil, ms: Mehrfachauswahl (dann sind sel und sa leer)
+let S,sel=null,sa=null,ms=new Set,fresh=new Set,fa=null,st;
 const KEY='whiteboard.v1',J=JSON.stringify;
 // Alte Stände angleichen: KI-Karten werden Notizen, KI-Einstellungen samt Schlüsseln fallen weg
 function norm(d){if(!d||!d.b)return d;
@@ -287,8 +302,11 @@ function merge(m,b,t){
  for(const id of keys(m.b,t.b)){const M=m.b[id],B=b.b[id],T=t.b[id];
   if(M&&T){mObj(M,B,T,'via');mList(M.i,B&&B.i,T.i);mList(M.a,B&&B.a,T.a)}else if(T&&!B)m.b[id]=T;else if(M&&B)delete m.b[id]}
  m.r=[...t.r.filter(x=>m.r.includes(x)||!b.r.includes(x)),...m.r.filter(x=>!t.r.includes(x)&&!b.r.includes(x))].filter(x=>m.b[x]);
- const ok=new Set,go=id=>{if(ok.has(id))return;ok.add(id);const B=m.b[id];B.i=B.i.filter(q=>q.k!='b'||m.b[q.r]);B.i.forEach(q=>q.k=='b'&&go(q.r))};
- m.r.forEach(go);for(const id in m.b)if(!ok.has(id))delete m.b[id]}
+ const ok=tree(m);for(const id in m.b)if(!ok.has(id))delete m.b[id]}
+// Jedes Board hängt nur an einer Stelle, auch wenn zwei Tabs oder Geräte es gleichzeitig verschoben haben.
+// keep: Boards mit Inhalt, die nirgends mehr hängen, kommen auf die Startseite.
+function tree(d,keep){const ok=new Set,go=id=>{ok.add(id);const B=d.b[id];B.i=B.i.filter(q=>{if(q.k!='b')return true;if(!d.b[q.r]||ok.has(q.r))return false;go(q.r);return true})};
+ d.r=d.r.filter(r=>d.b[r]&&!ok.has(r)&&(go(r),true));if(keep)for(const id of Object.keys(d.b).sort())if(!ok.has(id)&&d.b[id].i.length){d.r.push(id);go(id)}return ok}
 // Stand eines anderen Tabs übernehmen, auch in den Verlauf, damit Rückgängig dessen Änderungen nicht löscht
 function adopt(raw){const get=()=>norm(JSON.parse(raw));let t;try{t=get();if(!t||!t.b)return 0}catch(e){return 0}
  const diff=snapOf(base)!==snapOf(t);
@@ -304,7 +322,7 @@ addEventListener('storage',e=>{if(e.key!=KEY)return;const raw=localStorage.getIt
 let stale=0,drag=null;
 const editing=()=>document.activeElement&&document.activeElement.isContentEditable;
 function refresh(){const i=S.p.findIndex(id=>!S.b[id]);if(i<0&&(drag||editing())){stale=1;return}
- stale=0;if(drag)drag();if(i>=0){S.p.length=i;sel=sa=null}if(sel&&!find(sel))sel=null;
+ stale=0;if(drag)drag();if(i>=0){S.p.length=i;unsel()}if(sel&&!find(sel))sel=null;
  document.body.classList.toggle('home',!S.p.length);crumbs();S.p.length?render():home();hist()}
 const catchUp=()=>{if(stale)setTimeout(()=>stale&&refresh(),50)};
 // Tippen laufend sichern, ohne für jede Pause einen Rückgängig-Schritt anzulegen (der entsteht beim Verlassen des Felds)
@@ -328,7 +346,8 @@ function track(){const s=snap();if(s===last)return;U.push(last);if(U.length>60)U
 function save(){track();persist()}
 function restore(s){const d=JSON.parse(s);for(const id in d.b)d.b[id].v=S.b[id]?S.b[id].v:{x:300,y:200,z:1};
  S.b=d.b;S.r=d.r;last=s;const i=S.p.findIndex(id=>!S.b[id]);if(i>=0)S.p.length=i;
- sel=sa=null;document.body.classList.toggle('home',!S.p.length);crumbs();S.p.length?render():home();hist();persist()}
+ unsel();document.body.classList.toggle('home',!S.p.length);crumbs();S.p.length?render():home();hist();persist()}
+const unsel=()=>{sel=sa=null;ms.clear()};
 function unDo(){clearTimeout(st);track();if(!U.length){toast('Nichts zum Rückgängigmachen');return}R.push(last);restore(U.pop());toast('Rückgängig')}
 function reDo(){if(!R.length){toast('Nichts zum Wiederherstellen');return}U.push(last);restore(R.pop());toast('Wiederhergestellt')}
 const saveSoon=()=>{clearTimeout(st);st=setTimeout(save,300)};
@@ -346,9 +365,9 @@ function card(it,n){
  if(it.k=='l'){const h=hostOf(it.u||''),y=ytId(it.u||''),im=y?`https://img.youtube.com/vi/${y}/hqdefault.jpg`:it.im;
  b=(im?`<div class="lm"><img src="${esc(im)}" alt="" draggable="false">${y?'<span class="pl">▶</span>':''}</div>`:'')+`<div class="lr">${im?'':`<div class="bg">${esc((h||it.t||'L')[0].toUpperCase())}${h?`<img src="https://www.google.com/s2/favicons?domain=${esc(h)}&sz=64" alt="">`:''}</div>`}<div style="flex:1;min-width:0"><b>${E('t','Titel',it.t)}</b><div class="ur">${E('u','https://…',it.u||'')}</div></div><button class="op" data-a="go" title="Link öffnen" aria-label="Link öffnen">↗</button></div>`}
  if(it.k=='b'){const n=S.b[it.r].i.length;b=`<div class="bt">${ic('b',32)}</div><button class="op" data-a="go" title="Board öffnen" aria-label="Board öffnen">↗</button><div class="bb"><b style="display:flex">${E('t','Board',it.t)}</b><small>${n} ${n==1?'Element':'Elemente'}</small></div>`}
- return`<div class="card k${it.k}${fresh.has(it.id)&&fresh.size<121?' f':''}${sel==it.id?' sel':''}${hot.has(it.id)?' hot':''}" data-id="${it.id}" style="left:${it.x}px;top:${it.y}px;width:${it.w}px;--c:${cc(it.c)};${tx(it.c)?'--tx:'+tx(it.c)+';':''}--d:${Math.min(n*45,450)}ms">${b}<i class="cn"></i><i class="rs"></i></div>`}
+ return`<div class="card k${it.k}${fresh.has(it.id)&&fresh.size<121?' f':''}${sel==it.id?' sel':''}${ms.has(it.id)?' ms':''}${hot.has(it.id)?' hot':''}" data-id="${it.id}" style="left:${it.x}px;top:${it.y}px;width:${it.w}px;--c:${cc(it.c)};${tx(it.c)?'--tx:'+tx(it.c)+';':''}--d:${Math.min(n*45,450)}ms">${b}<i class="cn"></i><i class="rs"></i></div>`}
 let EL=new Map,AR=new Map;// Karten- und Pfeil-Elemente nach Kennung
-function render(){const B=cur();
+function render(){const B=cur();if(ms.size){const I=new Set(B.i.map(q=>q.id));for(const id of ms)if(sel||!I.has(id))ms.delete(id)}
  w.innerHTML=`<svg id="sv"><defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1l8 4-8 4" fill="none" style="stroke:var(--ln)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="ahs" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1l8 4-8 4" fill="none" style="stroke:var(--ac)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker></defs><g id="ar"></g><path id="tmp"/></svg>`+B.i.map(card).join('');
  EL=new Map([...w.children].slice(1).map(e=>[e.dataset.id,e]));fresh.clear();showPics();arrows();selBar();view();vDraw()}
 let aq=0;const arrowsSoon=()=>{aq||(aq=requestAnimationFrame(()=>{aq=0;if(cur()){arrows();barPos()}}))};
@@ -358,29 +377,30 @@ w.addEventListener('error',e=>{const p=e.target.tagName=='IMG'&&e.target.closest
 document.fonts&&document.fonts.ready.then(arrowsSoon);
 const edge=(r,tx,ty)=>{const cx=r.x+r.w/2,cy=r.y+r.h/2,dx=tx-cx,dy=ty-cy,L=Math.hypot(dx,dy)||1,s=Math.min(r.w/2/(Math.abs(dx)||1e-9),r.h/2/(Math.abs(dy)||1e-9))+8/L;return[cx+dx*s,cy+dy*s]};
 const curve=(p,q)=>{const[x1,y1]=edge(p,q.x+q.w/2,q.y+q.h/2),[x2,y2]=edge(q,p.x+p.w/2,p.y+p.h/2),dx=x2-x1,dy=y2-y1;return`M${x1} ${y1}Q${(x1+x2)/2-dy*.12} ${(y1+y2)/2+dx*.12} ${x2} ${y2}`};
-// Mit id nur die Pfeile dieser Karte nachziehen (beim Ziehen und Tippen), sonst alle neu
+// id (oder Set): nur die Pfeile dieser Karten nachziehen (beim Ziehen und Tippen), sonst alle neu
 function arrows(id){const B=cur(),g=$('#ar');if(!g||!B)return;
  const M=new Map(B.i.map(q=>[q.id,q])),box=i=>{const q=M.get(i),e=EL.get(i);return q&&e&&{x:q.x,y:q.y,w:e.offsetWidth,h:e.offsetHeight}},D=a=>{const p=box(a.a),q=box(a.b);return p&&q?curve(p,q):''};
- if(id){for(const a of B.a)if(a.a==id||a.b==id){const o=AR.get(a.id),d=o&&D(a);if(d)for(const x of o.children)x.setAttribute('d',d)}return}
+ if(id){// erst alles messen, dann schreiben, sonst rechnet der Browser das Layout für jeden Pfeil neu
+  const on=id instanceof Set?i=>id.has(i):i=>i==id,L=[];for(const a of B.a)if(on(a.a)||on(a.b)){const o=AR.get(a.id),d=o&&D(a);if(d)L.push([o,d])}for(const[o,d]of L)for(const x of o.children)x.setAttribute('d',d);return}
  g.innerHTML=B.a.map(a=>{const d=D(a),s=sa==a.id;return d?`<g data-aid="${a.id}"><path class="hit" d="${d}"/><path class="ln${s?' sl':''}${fa=='all'||fa==a.id?' dw':''}" d="${d}" pathLength="1" marker-end="url(#${s?'ahs':'ah'})"/></g>`:''}).join('');
  AR=new Map([...g.children].map(e=>[e.dataset.aid,e]));fa=null}
 function crumbs(){const L=[['Start',-1],...S.p.map((id,i)=>[S.b[id].t||'Board',i])];$('#cr').innerHTML=L.map(([t,u])=>u<S.p.length-1?`<button class="cr" data-u="${u}">${esc(t)}</button>`:`<span class="cr cu" data-u="${u}"${u<0?'':' title="Anklicken zum Umbenennen"'}>${esc(t)}</span>`).join('<span class="sp">›</span>');$('.lg').innerHTML=ic('lg',17);$('.bk').innerHTML=ic('back',18);$('.bk').dataset.u=S.p.length-2;
  document.title=(S.p.length?L[L.length-1][0]+' – ':'')+'Whiteboard'}
 const replay=el=>{el.classList.remove('in');void el.offsetWidth;el.classList.add('in')};
-function enter(){sel=sa=null;document.body.classList.toggle('home',!S.p.length);crumbs();
+function enter(){unsel();document.body.classList.toggle('home',!S.p.length);crumbs();
  if(!S.p.length){home();replay($('#home'));vDraw()}else{fresh=new Set(cur().i.map(q=>q.id));fa='all';render();replay(wo);showHint();if(cur().i.length&&!cur().i.some(inView))fit()}hist();save()}
 // Ist beim Öffnen keine Karte im Bild, alles ins Bild holen
 const inView=q=>{const v=cur().v,x=v.x+q.x*v.z,y=v.y+q.y*v.z;return x<innerWidth-20&&x+q.w*v.z>20&&y<innerHeight-20&&y+60*v.z>20};
 const fit=()=>{const B=cur();if(B&&B.i.length)showCards(new Set(B.i.map(q=>q.id)))};
 // Zurück-Taste (Handy) und Browser-Zurück: erst Fenster schließen, dann eine Ebene hoch. Jede Ebene ist ein Eintrag im Browser-Verlauf.
-const isOn=s=>{const e=$(s);return!!e&&e.classList.contains('on')},depth=()=>S.p.length+isOn('#ki')+isOn('#st');let going=0;
+const isOn=s=>{const e=$(s);return!!e&&e.classList.contains('on')},depth=()=>S.p.length+isOn('#ki')+isOn('#st')+isOn('#sr');let going=0;
 function hist(){if(going)return;const d=(history.state||{}).d||0,n=depth(),s={d:n,p:S.p.slice()};
  try{if(n<d){going=1;setTimeout(()=>going=0,1000);history.go(n-d);return}for(let i=d+1;i<n;i++)history.pushState({d:i,p:S.p.slice(0,i)},'');n>d?history.pushState(s,''):history.replaceState(s,'')}catch(e){}}
 addEventListener('popstate',()=>{if(going){going=0;hist();return}const d=(history.state||{}).d||0;let up=0;
- while(depth()>d){if(isOn('#st'))stOn(false);else if(isOn('#ki'))vClose();else{S.p.pop();up=1}}up?enter():hist()});
+ while(depth()>d){if(isOn('#sr'))srOn(false);else if(isOn('#st'))stOn(false);else if(isOn('#ki'))vClose();else{S.p.pop();up=1}}up?enter():hist()});
 
 // Tipps: nur bei den ersten 3 Starts, verschwinden nach 10 s oder sobald man etwas anlegt; ✕ blendet sie dauerhaft aus
-if(matchMedia('(hover:none)').matches)$('#hn span').textContent='Unten antippen: neue Karte · Zwei Finger: Zoom · Punkt am Kartenrand ziehen: Pfeil';
+if(matchMedia('(hover:none)').matches)$('#hn span').textContent='Unten antippen: neue Karte · Zwei Finger: Zoom · Karte halten: mehrere auswählen';
 const TIPS=3;let hnT,hnShown=0;
 function hideHint(){$('#hn').classList.add('gone');clearTimeout(hnT)}
 function showHint(){if(hnShown||S.s.tips>=TIPS)return;hnShown=1;S.s.tips++;persist();hnT=setTimeout(()=>{$('#hn').classList.remove('gone');hnT=setTimeout(hideHint,1e4)},600)}
@@ -390,25 +410,38 @@ $('#top').onclick=e=>{const c=e.target.closest('[data-u]');if(!c||c.isContentEdi
 $('#top').addEventListener('keydown',e=>{if(!e.target.isContentEditable)return;if(e.key=='Escape')e.target.textContent=cur().t;if(e.key=='Enter'||e.key=='Escape'){e.preventDefault();e.stopPropagation();e.target.blur()}});
 $('#top').addEventListener('focusout',e=>{if(!e.target.isContentEditable)return;const id=S.p[S.p.length-1],t=e.target.innerText.replace(/\s+/g,' ').trim();e.target.contentEditable=false;
  if(t&&S.b[id]&&t!=S.b[id].t){S.b[id].t=t;for(const B of Object.values(S.b))for(const q of B.i)if(q.r==id)q.t=t;save();vDraw()}crumbs();catchUp()});
-function pick(id){const a=sa;if(sel!=id&&EL.has(sel))EL.get(sel).classList.remove('sel');sel=id;sa=null;if(EL.has(id))EL.get(id).classList.add('sel');if(a)arrows();selBar()}
+function pick(id){const a=sa;if(ms.size)choose([]);if(sel!=id&&EL.has(sel))EL.get(sel).classList.remove('sel');sel=id;sa=null;if(EL.has(id))EL.get(id).classList.add('sel');if(a)arrows();selBar()}
+// Mehrere Karten wählen; nur geänderte Karten anfassen, damit der Auswahlrahmen flüssig bleibt
+function choose(ids){const n=new Set(ids);if(sel||sa)pick(null);for(const i of ms)if(!n.has(i)&&EL.has(i))EL.get(i).classList.remove('ms');for(const i of n)if(!ms.has(i)&&EL.has(i))EL.get(i).classList.add('ms');if(!n.size)pal=0;ms=n;selBar()}
+const chosen=()=>ms.size?[...ms]:sel?[sel]:[],toggle=id=>{const n=new Set(chosen());n.delete(id)||n.add(id);choose(n)};
 function pickArrow(id){pick(null);sa=id;arrows();selBar()}
 // Menü der gewählten Karte oder des Pfeils
 const CN=['Weiß','Gelb','Rosa','Grün','Blau','Lila'],PH=matchMedia('(max-width:640px),(max-height:500px) and (pointer:coarse)');
-function selBar(){const it=sel&&find(sel),b=$('#sb');b.innerHTML=it?('ntcb'.includes(it.k)?CN.map((c,i)=>`<button class="cd${it.c===i?' on':''}" style="background:var(--c${i})" data-a="col" data-i="${i}" title="${c}" aria-label="Farbe ${c}"></button>`).join('')+`<label class="cd hx" title="Eigene Farbe"><input type="color" data-a="hex" aria-label="Eigene Farbe" value="${okHex(it.c)?it.c:'#0b8f7e'}"></label><s></s>`:'')+(it.k!='b'?`<button data-a="dup" title="Duplizieren (Strg+D)" aria-label="Duplizieren">${ic('dup',18)}</button>`:'')+`<button data-a="del" title="Löschen (Entf)" aria-label="Löschen">${ic('del',18)}</button>`
+let pal=0;// Mehrfachauswahl: Farbreihe offen
+const swatches=c=>CN.map((n,i)=>`<button class="cd${c===i?' on':''}" style="background:var(--c${i})" data-a="col" data-i="${i}" title="${n}" aria-label="Farbe ${n}"></button>`).join('')+`<label class="cd hx" title="Eigene Farbe"><input type="color" data-a="hex" aria-label="Eigene Farbe" value="${okHex(c)?c:'#0b8f7e'}"></label>`;
+function selBar(){const it=sel&&find(sel),b=$('#sb'),B=(a,t,i=a,x='')=>`<button data-a="${a}" title="${t}${x}" aria-label="${t}">${ic(i,18)}</button>`;
+ b.innerHTML=ms.size?pal?swatches()+'<s></s>'+B('pal','Zurück','back'):`<b class="nr" role="status" aria-label="${ms.size} ausgewählt">${ms.size}</b>`+B('pal','Farbe')+B('dup','Duplizieren','dup',' (Strg+D)')+B('mv','Auf anderes Board verschieben')+B('del','Löschen','del',' (Entf)')+'<s></s>'+B('none','Auswahl aufheben','no',' (Esc)')
+  :it?('ntcb'.includes(it.k)?swatches(it.c)+'<s></s>':'')+(it.k!='b'?B('dup','Duplizieren','dup',' (Strg+D)'):'')+B('del','Löschen','del',' (Entf)')
   :sa?`<button class="wd" data-a="turn">${ic('turn',18)}Umkehren</button><button class="wd" data-a="arrow">${ic('del',18)}Pfeil löschen</button>`:'';
- document.body.classList.toggle('hs',!!(it||sa));barPos()}
-function barPos(){const b=$('#sb'),B=cur();if(!B||PH.matches||!(sel||sa)){b.style.visibility='';return}const v=B.v,A=viewArea(),W=b.offsetWidth,H=b.offsetHeight;let x,y,h=0,wd=0;
+ document.body.classList.toggle('hs',!!(ms.size||it||sa));barPos()}
+function barPos(){const b=$('#sb'),B=cur();if(!B||PH.matches||!(sel||sa||ms.size)){b.style.visibility='';return}const v=B.v,A=viewArea(),W=b.offsetWidth,H=b.offsetHeight;let x,y,h=0,wd=0;
+ if(ms.size){x=y=1e9;for(const q of B.i)if(ms.has(q.id)){x=Math.min(x,q.x);y=Math.min(y,q.y)}b.style.visibility='';b.style.setProperty('--mx',Math.max(A.x+8,Math.min(v.x+x*v.z,A.x+A.w-W-8))+'px');b.style.setProperty('--my',Math.max(66,Math.min(v.y+y*v.z-H-10,innerHeight-H-8))+'px');return}
  if(sel){const it=find(sel),e=EL.get(sel);if(!it||!e)return;x=it.x;y=it.y;h=e.offsetHeight*v.z;wd=it.w*v.z}else{const g=AR.get(sa);if(!g)return;const l=g.lastChild,m=l.getPointAtLength(l.getTotalLength()/2);x=m.x-W/2/v.z;y=m.y}
  x=v.x+x*v.z;y=v.y+y*v.z;b.style.visibility=x+(wd||W)<A.x||x>A.x+A.w||y+h<0||y>innerHeight?'hidden':'';
  const up=y-H-10;b.style.setProperty('--mx',Math.max(A.x+8,Math.min(x,A.x+A.w-W-8))+'px');b.style.setProperty('--my',(up>=66?up:Math.min(Math.max(y+h+10,66),innerHeight-H-8))+'px')}
 addEventListener('resize',()=>barPos());
 const delArrow=()=>{const B=cur();B.a=B.a.filter(a=>a.id!=sa);sa=null;arrows();selBar();save();toast('Pfeil gelöscht',1)};
 function turnArrow(){const B=cur(),a=B.a.find(a=>a.id==sa);if(!a)return;if(B.a.some(x=>x.a==a.b&&x.b==a.a)){toast('In die andere Richtung gibt es schon einen Pfeil');return}[a.a,a.b]=[a.b,a.a];fa=a.id;arrows();save()}
-function dup(it){if(it.k=='b')return;const c=JSON.parse(J(it));c.id=uid();c.x+=30;c.y+=30;cur().i.push(c);sel=c.id;fresh.add(c.id);render();save()}
-function act(x,i){if(x=='arrow')return delArrow();if(x=='turn')return turnArrow();const it=sel&&find(sel);if(!it)return;
- if(x=='col'){it.c=+i;const s=EL.get(sel).style;s.setProperty('--c',cc(it.c));s.removeProperty('--tx');save();selBar()}else if(x=='dup')dup(it);else if(x=='del')del(it.id)}
+// Kopien samt der Pfeile zwischen ihnen; Unterboards bleiben außen vor
+function dup(ids){const B=cur(),S_=new Set(ids),M=new Map,N=[];for(const q of B.i)if(S_.has(q.id)&&q.k!='b'){const c=JSON.parse(J(q));c.id=uid();c.x+=30;c.y+=30;M.set(q.id,c.id);N.push(c)}
+ if(N.length<ids.length)toast('Unterboards lassen sich nicht duplizieren');if(!N.length)return;
+ const A=B.a.filter(a=>M.has(a.a)&&M.has(a.b)).map(a=>({id:uid(),a:M.get(a.a),b:M.get(a.b)}));B.i.push(...N);B.a.push(...A);
+ for(const c of N)fresh.add(c.id);if(ids.length>1){unsel();ms=new Set(N.map(c=>c.id))}else sel=N[0].id;render();save()}
+function setCol(c){for(const id of chosen()){const q=find(id);if(!q||!'ntcb'.includes(q.k))continue;q.c=c;const s=EL.get(id).style,t=tx(c);s.setProperty('--c',cc(c));t?s.setProperty('--tx',t):s.removeProperty('--tx')}}
+function act(x,i){if(x=='arrow')return delArrow();if(x=='turn')return turnArrow();if(x=='none')return pick(null);if(x=='pal'){pal^=1;selBar();return}if(x=='all'){choose(cur().i.map(q=>q.id));return}
+ const ids=chosen();if(!ids.length)return;if(x=='col'){setCol(+i);save();selBar()}else if(x=='dup')dup(ids);else if(x=='del')del(ids);else if(x=='mv')srOpen('mv')}
 $('#sb').onclick=e=>{const b=e.target.closest('button');if(b)act(b.dataset.a,b.dataset.i)};
-$('#sb').oninput=e=>{const it=sel&&find(sel),c=e.target.value;if(!it)return;it.c=c;const s=EL.get(sel).style;s.setProperty('--c',c);s.setProperty('--tx',tx(c));saveSoon()};
+$('#sb').oninput=e=>{setCol(e.target.value);saveSoon()};
 function edit(el){el.contentEditable=true;el.focus();const r=document.createRange();r.selectNodeContents(el);r.collapse(false);const s=getSelection();s.removeAllRanges();s.addRange(r)}
 const focusE=(id,k)=>{const c=EL.get(id),el=c&&c.querySelector(`[data-e="${k}"]`);el&&edit(el)};
 // from: von dieser Karte aus gleich verbinden
@@ -416,40 +449,60 @@ function put(k,o={},x,y,from){const B=cur(),v=B.v;
  if(x==null){x=(innerWidth/2-v.x)/v.z-DW[k]/2+rnd(-40,40);y=(innerHeight/2-v.y)/v.z-80+rnd(-40,40)}
  const it={id:uid(),k,x,y,w:DW[k],c:{n:1,t:3,c:4,b:5,i:0,l:0}[k],t:'',l:k=='t'||k=='c'?[{t:'',d:0}]:[],...o};
  if(k=='b'){it.r=uid();it.t='Neues Board';S.b[it.r]={t:it.t,i:[],a:[],v:{x:300,y:200,z:1}}}
- B.i.push(it);if(from)B.a.push({id:fa=uid(),a:from,b:it.id});sel=it.id;sa=null;fresh.add(it.id);render();save();hideHint();return it}
-function del(id){const B=cur(),it=find(id),cd=EL.get(id);if(!it)return;
- if(it.k=='b'&&!confirm('Unterboard „'+(it.t||'Board')+'“ mit allem Inhalt löschen?'))return;
- if(it.k=='b')rmB(it.r);B.i=B.i.filter(q=>q!=it);B.a=B.a.filter(a=>a.a!=id&&a.b!=id);sel=null;
- if(cd){EL.delete(id);cd.classList.remove('sel');cd.classList.add('out');setTimeout(()=>cd.remove(),180)}
- arrows();selBar();vDraw();save();toast(it.k=='b'?'Unterboard gelöscht':'Karte gelöscht',1)}
+ B.i.push(it);if(from)B.a.push({id:fa=uid(),a:from,b:it.id});unsel();sel=it.id;fresh.add(it.id);render();save();hideHint();return it}
+function del(ids){const B=cur(),D_=new Set([].concat(ids)),L=B.i.filter(q=>D_.has(q.id)),sub=L.filter(q=>q.k=='b'),n=L.length;if(!n)return;
+ if(sub.length&&!confirm(n==1?'Unterboard „'+(L[0].t||'Board')+'“ mit allem Inhalt löschen?':`${n} Karten löschen?\n\nDarunter ${sub.length==1?'ist 1 Unterboard':'sind '+sub.length+' Unterboards'} mit allem Inhalt.`))return;
+ pick(null);for(const q of sub)rmB(q.r);B.i=B.i.filter(q=>!D_.has(q.id));B.a=B.a.filter(a=>!D_.has(a.a)&&!D_.has(a.b));
+ for(const id of D_){const cd=EL.get(id);if(cd){EL.delete(id);cd.classList.add('out');setTimeout(()=>cd.remove(),180)}}
+ arrows();selBar();vDraw();save();toast(n>1?n+' Karten gelöscht':sub.length?'Unterboard gelöscht':'Karte gelöscht',1)}
+// Karten auf ein anderes Board legen, samt der Pfeile zwischen ihnen, unter das, was dort schon liegt
+function moveTo(bid,ids){const B=cur(),T=S.b[bid],M=new Set(ids),L=B.i.filter(q=>M.has(q.id)),n=L.length;if(!T||T===B||!n)return;const cut=B.a.filter(a=>M.has(a.a)!=M.has(a.b)).length;
+ const x0=Math.min(...L.map(q=>q.x)),y0=Math.min(...L.map(q=>q.y)),X=T.i.length?Math.min(...T.i.map(q=>q.x)):60,Y=T.i.length?Math.max(...T.i.map(q=>q.y))+280:60;
+ pick(null);for(const q of L){q.x+=X-x0;q.y+=Y-y0}T.i.push(...L);T.a.push(...B.a.filter(a=>M.has(a.a)&&M.has(a.b)));B.i=B.i.filter(q=>!M.has(q.id));B.a=B.a.filter(a=>!M.has(a.a)&&!M.has(a.b));
+ render();save();toast(`${n==1?'Karte':n+' Karten'} nach „${(T.t||'Board').slice(0,40)}“ verschoben${cut?', '+(cut==1?'1 Pfeil':cut+' Pfeile')+' entfernt':''}`,1)}
 function img(f,x,y){const no=()=>toast('„'+f.name+'“ ist kein lesbares Bild'),r=new FileReader;r.onerror=no;r.onload=()=>{const im=new Image;im.onerror=no;im.onload=async()=>{const m=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement('canvas'),g=c.getContext('2d');c.width=Math.max(1,im.width*m);c.height=Math.max(1,im.height*m);g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);const s=await picIn(c.toDataURL('image/jpeg',.85));if(S.p.length)put('i',{s},x,y)};im.src=r.result};r.readAsDataURL(f)}
 // Mehrere Bilder nebeneinander statt übereinander
 function imgs(fs,x,y){const v=cur().v,n=Math.min(fs.length,4);if(x==null&&fs.length>1){x=(innerWidth/2-v.x)/v.z-n*130;y=(innerHeight/2-v.y)/v.z-100}fs.forEach((f,i)=>x==null?img(f):img(f,x+i%4*260,y+(i>>2)*220))}
 const pt=e=>{const v=cur().v,r=cv.getBoundingClientRect();return[(e.clientX-r.left-v.x)/v.z,(e.clientY-r.top-v.y)/v.z]};
+// Umschalt (oder Strg/Cmd) + Klick nimmt Karten in die Auswahl, Umschalt + Ziehen auf freier Fläche zieht einen Rahmen auf.
+// Auf Touch-Geräten beginnt langes Halten die Auswahl, danach genügt Antippen.
+const MAC=/Mac|iP/.test(navigator.platform);let noClick=0;
+cv.addEventListener('click',e=>{const n=noClick&&e.detail;noClick=0;if(n){e.preventDefault();e.stopImmediatePropagation()}},true);
 cv.onpointerdown=e=>{
  const mid=e.button==1;if(e.button>0&&!mid)return;// mittlere Taste verschiebt überall
- const t=e.target,cn=!mid&&t.closest('.cn'),rs=!mid&&t.closest('.rs'),cd=!mid&&t.closest('.card'),B=cur(),v=B.v;
- if(!mid&&(t.closest('.ad,.ck,.rx,[data-a=go]')||t.isContentEditable))return;
+ const t=e.target,touch=e.pointerType=='touch',add=!mid&&(e.shiftKey||e.metaKey||e.ctrlKey&&!MAC||touch&&ms.size>0),cd=!mid&&t.closest('.card'),cn=cd&&!add&&t.closest('.cn'),rs=cd&&!add&&t.closest('.rs'),B=cur(),v=B.v;
+ noClick=0;if(!mid&&(t.isContentEditable||!add&&t.closest('.ad,.ck,.rx,[data-a=go]')))return;
+ noClick=add&&!!cd;
  e.preventDefault();document.activeElement.blur&&document.activeElement.blur();
- const it=cd&&find(cd.dataset.id),sx=e.clientX,sy=e.clientY;let mv=0,tg=null,o=cd?[it.x,it.y,it.w]:[v.x,v.y];
- if(cd)pick(it.id);else if(!mid)pick(null);
+ const it=cd&&find(cd.dataset.id),sx=e.clientX,sy=e.clientY;let mv=0,tg=null,held=0,G=[],gs,mq=null,was,o=cd?[it.x,it.y,it.w]:[v.x,v.y];
+ if(cd?!add&&(cn||rs||!ms.has(it.id)):!mid&&!add&&!ms.size)pick(cd?it.id:null);
+ const hold=touch&&cd&&!add&&!cn&&!rs?setTimeout(()=>{if(mv)return;held=1;choose([it.id]);if(navigator.vibrate)navigator.vibrate(15)},450):0;
  const move=ev=>{if(ev.pointerId!=e.pointerId)return;const dx=ev.clientX-sx,dy=ev.clientY-sy;if(!mv&&Math.hypot(dx,dy)<4)return;
-  if(!mv){mv=1;if(cd)document.body.classList.add('mv');(cn||rs)||(cd?cd.classList.add('drag'):cv.classList.add('pan'))}
+  if(!mv){mv=1;clearTimeout(hold);if(cd)document.body.classList.add('mv');
+   if(cd&&!cn&&!rs){if(add&&!ms.has(it.id))toggle(it.id);G=chosen().map(find).filter(Boolean).map(q=>({q,s:EL.get(q.id).style,x:q.x,y:q.y}));gs=new Set(G.map(g=>g.q.id));if(!ms.size)cd.classList.add('drag')}
+   else if(!cd&&add&&!touch){was=chosen();mq=document.createElement('div');mq.id='mq';cv.append(mq);G=B.i.map(q=>({id:q.id,x:q.x,y:q.y,r:q.x+q.w,b:q.y+HG(q)}))}
+   else if(!cd)cv.classList.add('pan')}
   if(cn){const q=cd.offsetWidth,h=cd.offsetHeight,[px,py]=pt(ev);$('#tmp').setAttribute('d',`M${it.x+q} ${it.y+h/2}L${px} ${py}`);
    const c=document.elementFromPoint(ev.clientX,ev.clientY)?.closest('.card');if(c!==tg){tg&&tg.classList.remove('tg');tg=c&&c!==cd?c:null;tg&&tg.classList.add('tg')}}
   else if(rs){it.w=Math.max(150,o[2]+dx/v.z);cd.style.width=it.w+'px';arrows(it.id)}
-  else if(cd){it.x=o[0]+dx/v.z;it.y=o[1]+dy/v.z;cd.style.left=it.x+'px';cd.style.top=it.y+'px';arrows(it.id)}
+  else if(cd){for(const g of G){g.q.x=g.x+dx/v.z;g.q.y=g.y+dy/v.z;g.s.left=g.q.x+'px';g.s.top=g.q.y+'px'}arrows(gs)}
+  else if(mq){const c=cv.getBoundingClientRect(),X=Math.min(sx,ev.clientX),Y=Math.min(sy,ev.clientY),W=Math.abs(dx),H=Math.abs(dy);mq.style.cssText=`left:${X-c.left}px;top:${Y-c.top}px;width:${W}px;height:${H}px`;
+   const[x,y]=pt({clientX:X,clientY:Y}),n=new Set(was);for(const g of G)if(g.x<x+W/v.z&&g.r>x&&g.y<y+H/v.z&&g.b>y)n.add(g.id);if(n.size!=ms.size||[...n].some(i=>!ms.has(i)))choose(n)}
   else{v.x=o[0]+dx;v.y=o[1]+dy;view()}};
- const end=()=>{removeEventListener('pointermove',move);removeEventListener('pointerup',up);removeEventListener('pointercancel',stop);cv.classList.remove('pan');cd&&cd.classList.remove('drag');document.body.classList.remove('mv');drag=null;barPos();catchUp()};
+ const end=()=>{clearTimeout(hold);if(mq)mq.remove();removeEventListener('pointermove',move);removeEventListener('pointerup',up);removeEventListener('pointercancel',stop);cv.classList.remove('pan');cd&&cd.classList.remove('drag');document.body.classList.remove('mv');drag=null;barPos();catchUp()};
  // Abbruch (zweiter Finger, System-Geste): zurück auf den Ausgangspunkt
  const stop=ev=>{if(ev&&ev.pointerId!=e.pointerId)return;end();$('#tmp').removeAttribute('d');tg&&tg.classList.remove('tg');if(!mv||!cur())return;
-  if(!cd){v.x=o[0];v.y=o[1];view()}else if(!cn){[it.x,it.y,it.w]=o;cd.style.left=it.x+'px';cd.style.top=it.y+'px';cd.style.width=it.w+'px';arrows()}};
+  if(mq)choose(was);else if(!cd){v.x=o[0];v.y=o[1];view()}else if(rs){it.w=o[2];cd.style.width=it.w+'px';arrows()}else if(!cn){for(const g of G){g.q.x=g.x;g.q.y=g.y;g.s.left=g.x+'px';g.s.top=g.y+'px'}arrows()}};
  const up=ev=>{if(ev.pointerId!=e.pointerId)return;end();
   if(cn&&mv){$('#tmp').removeAttribute('d');tg&&tg.classList.remove('tg');const z=document.elementFromPoint(ev.clientX,ev.clientY),c=z&&z.closest('.card');
    if(c&&c!==cd&&!B.a.some(a=>a.a==it.id&&a.b==c.dataset.id)){const a={id:uid(),a:it.id,b:c.dataset.id};B.a.push(a);fa=a.id;arrows()}
    // ins Leere gezogen: dort eine verbundene Notiz anlegen
    else if(!c&&z&&z.closest('#cv')&&Math.hypot(ev.clientX-sx,ev.clientY-sy)>50){const[x,y]=pt(ev),n=put('n',{},x-110,y-30,it.id);focusE(n.id,'t')}}
-  else if(!mv&&cd&&!cn&&!rs){const el=t.closest('[data-e]')||(it.k=='n'&&cd.querySelector('[data-e]'));el&&edit(el)}
+  else if(mv||held||mid);
+  else if(add&&cd)toggle(it.id);
+  else if(!cd)(!add||touch)&&ms.size&&pick(null);
+  else if(ms.size)pick(it.id);
+  else if(!cn&&!rs){const el=t.closest('[data-e]')||(it.k=='n'&&cd.querySelector('[data-e]'));el&&edit(el)}
   save()};
  drag=stop;addEventListener('pointermove',move);addEventListener('pointerup',up);addEventListener('pointercancel',stop)};
 // Linux fügt bei der mittleren Taste markierten Text ein, das wäre hier nach jedem Verschieben eine neue Notiz
@@ -469,7 +522,7 @@ cv.onclick=e=>{const g=e.target.closest('[data-aid]');if(g){pickArrow(g.dataset.
  if(x=='rm'){it.l.splice(+a.dataset.j,1);render();save()}
  if(x=='add'){it.l.push({t:'',d:0});render();focusE(it.id,'i'+(it.l.length-1))}
  if(x=='go'){if(it.k=='b'){S.p.push(it.r);enter()}else if(/^https?:\/\//i.test(it.u||''))open(it.u,'_blank','noopener')}};
-cv.ondblclick=e=>{const cd=e.target.closest('.card');if(cd){const it=find(cd.dataset.id);if(it.k=='b'&&!e.target.closest('[data-e]')){S.p.push(it.r);enter()}return}
+cv.ondblclick=e=>{const cd=e.target.closest('.card');if(cd){if(ms.size)return;const it=find(cd.dataset.id);if(it.k=='b'&&!e.target.closest('[data-e]')){S.p.push(it.r);enter()}return}
  if(e.target.closest('[data-aid]'))return;const[x,y]=pt(e),it=put('n',{},x-110,y-30);focusE(it.id,'t')};
 w.addEventListener('focusout',e=>{const el=e.target,k=el.dataset&&el.dataset.e;if(!k||!el.isConnected)return;el.contentEditable=false;
  const it=find(el.closest('.card').dataset.id);if(!it){catchUp();return}
@@ -484,17 +537,20 @@ w.addEventListener('keydown',e=>{const el=e.target,k=el.dataset&&el.dataset.e;if
  else if(k[0]=='i'&&e.key=='Enter'&&!e.shiftKey){e.preventDefault();it.l[j].t=el.innerText.trim();it.l.splice(j+1,0,{t:'',d:0});render();focusE(it.id,'i'+(j+1))}
  else if(k[0]=='i'&&e.key=='Backspace'&&!el.innerText.trim()&&it.l.length>1){e.preventDefault();it.l.splice(j,1);render();focusE(it.id,'i'+Math.max(0,j-1))}
  else if(e.key=='Enter'&&(k=='t'&&it.k!='n'||k=='u')){e.preventDefault();el.blur()}});
-const busyKey=e=>e.target.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)||isOn('#st');
+const dlg=()=>isOn('#st')||isOn('#sr'),busyKey=e=>e.target.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)||dlg();
+// Eigene Suche statt der des Browsers, denn die sieht nur das offene Board
+addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!e.altKey&&!e.shiftKey&&/^[fk]$/i.test(e.key)&&!dlg()){e.preventDefault();srOpen()}});
 addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey)||e.altKey||busyKey(e))return;
  const k=e.key.toLowerCase();if(k=='z'&&!e.shiftKey){e.preventDefault();unDo()}else if(k=='y'||k=='z'&&e.shiftKey){e.preventDefault();reDo()}
- else if(k=='d'&&S.p.length){e.preventDefault();const it=sel&&find(sel);it&&dup(it)}
+ else if(k=='d'&&S.p.length){e.preventDefault();const l=chosen();l.length&&dup(l)}
+ else if(k=='a'&&S.p.length){e.preventDefault();choose(cur().i.map(q=>q.id))}
  else if(S.p.length&&/^(\+|=|-|0)$/.test(k)){e.preventDefault();k=='0'?zoomReset():zoomCenter(k=='-'?1/1.25:1.25)}});
 addEventListener('keydown',e=>{if(busyKey(e)||!S.p.length||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key,it=sel&&find(sel),ar={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[k];
- if(k=='Delete'||k=='Backspace'){if(sa)delArrow();else if(sel)del(sel)}
- else if(k=='Escape'){if(isOn('#cm')){hideCm();return}const had=sel||sa;pick(null);if(!had){S.p.pop();enter()}}
+ if(k=='Delete'||k=='Backspace'){if(sa)delArrow();else del(chosen())}
+ else if(k=='Escape'){if(isOn('#cm')){hideCm();return}const had=sel||sa||ms.size;pick(null);if(!had){S.p.pop();enter()}}
  else if(k=='f'||k=='F')fit();
  // Pfeiltasten: Karte schieben, ohne Auswahl das Board
- else if(ar&&!e.target.closest('#ki')){e.preventDefault();const n=e.shiftKey?50:10;if(it){it.x+=ar[0]*n;it.y+=ar[1]*n;const s=EL.get(sel).style;s.left=it.x+'px';s.top=it.y+'px';arrows(sel);barPos()}else{stopZoom();const v=cur().v;v.x-=ar[0]*n*6;v.y-=ar[1]*n*6;view()}saveSoon()}
+ else if(ar&&!e.target.closest('#ki')){e.preventDefault();const n=e.shiftKey?50:10;const L=chosen();if(L.length){for(const id of L){const q=find(id),s=EL.get(id).style;q.x+=ar[0]*n;q.y+=ar[1]*n;s.left=q.x+'px';s.top=q.y+'px'}arrows(new Set(L));barPos()}else{stopZoom();const v=cur().v;v.x-=ar[0]*n*6;v.y-=ar[1]*n*6;view()}saveSoon()}
  else if(k=='Enter'&&it&&e.target===document.body){e.preventDefault();const el=EL.get(sel).querySelector('[data-e]');el&&edit(el)}});
 // Zoom: Ziel-Zoom sammeln und weich hinlaufen; der Punkt unter dem Mauszeiger bleibt stehen
 const ZMIN=.2,ZMAX=3;let zA=null;
@@ -528,7 +584,7 @@ const pic=f=>f.type.startsWith('image/');
 function drop(t,x,y){t=t.trim();if(!t)return;if(/^https?:\/\/\S+$/.test(t))linkMeta(put('l',{u:t,t:hostOf(t)},x,y));else put('n',{t:t.slice(0,20000)},x,y)}
 cv.ondrop=e=>{e.preventDefault();const d=e.dataTransfer,[x,y]=pt(e),fs=[...d.files];if(e.target.isContentEditable)return;if(fs.length){const p=fs.filter(pic);p.length?imgs(p,x,y):toast('Hier gehen nur Bilder')}else drop(d.getData('text/uri-list').split(/\r?\n/).find(l=>/^https?:/.test(l))||d.getData('text/plain'),x,y)};
 addEventListener('paste',e=>{if(performance.now()-midT<300){e.preventDefault();return}
- if(e.target.isContentEditable){e.preventDefault();document.execCommand('insertText',false,e.clipboardData.getData('text/plain'));return}if(!S.p.length||isOn('#st')||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;
+ if(e.target.isContentEditable){e.preventDefault();document.execCommand('insertText',false,e.clipboardData.getData('text/plain'));return}if(!S.p.length||dlg()||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;
  const f=[...e.clipboardData.files].filter(pic);f.length?imgs(f):drop(e.clipboardData.getData('text'))});
 let ip=null;
 const rmB=r=>{S.b[r].i.forEach(q=>q.k=='b'&&rmB(q.r));delete S.b[r]};
@@ -546,10 +602,11 @@ $('#home').addEventListener('focusout',e=>{const el=e.target;if(!el.dataset||!el
 $('#home').addEventListener('keydown',e=>{if(e.target.dataset.e){if(e.key=='Enter'||e.key=='Escape'){e.preventDefault();e.target.blur()}}else if(e.key=='Enter'&&e.target.dataset.id)e.target.click()});
 
 const cm=$('#cm'),hideCm=()=>cm.classList.remove('on');
-cv.oncontextmenu=e=>{e.preventDefault();const cd=e.target.closest('.card'),g=e.target.closest('[data-aid]'),[x,y]=pt(e),L=l=>l.map(([a,t,i=a])=>`<button class="mi" data-c="${a}">${ic(i,17)}${t}</button>`).join('');let h;
- if(cd){pick(cd.dataset.id);h=L([...(find(sel).k=='b'?[]:[['dup','Duplizieren']]),['del','Löschen']])}
+cv.oncontextmenu=e=>{e.preventDefault();if(e.target.closest('.card')&&(e.pointerType=='touch'||TP.size))return;// Halten wählt aus
+ const cd=e.target.closest('.card'),g=e.target.closest('[data-aid]'),[x,y]=pt(e),L=l=>l.map(([a,t,i=a])=>`<button class="mi" data-c="${a}">${ic(i,17)}${t}</button>`).join('');let h;
+ if(cd){const id=cd.dataset.id,n=ms.has(id)?ms.size:0;if(!n)pick(id);h=(n?`<small>${n==1?'1 Karte':n+' Karten'}</small>`:'')+L([...(!n&&find(id).k=='b'?[]:[['dup','Duplizieren']]),['mv','Verschieben nach …'],['del','Löschen']])}
  else if(g){pickArrow(g.dataset.aid);h=L([['turn','Richtung umkehren'],['arrow','Pfeil löschen','del']])}
- else h='<small>Neu auf dem Board</small>'+[['n','Notiz'],['t','To-do-Liste'],['c','Spalte'],['i','Bild'],['l','Link'],['b','Unterboard']].map(([k,l])=>`<button class="mi" data-k="${k}">${ic(k,17)}${l}</button>`).join('');
+ else h='<small>Neu auf dem Board</small>'+[['n','Notiz'],['t','To-do-Liste'],['c','Spalte'],['i','Bild'],['l','Link'],['b','Unterboard']].map(([k,l])=>`<button class="mi" data-k="${k}">${ic(k,17)}${l}</button>`).join('')+(cur().i.length?'<s></s>'+L([['all','Alles auswählen']]):'');
  cm.innerHTML=h;cm._p=[x,y];hideCm();void cm.offsetWidth;
  cm.classList.add('on');cm.style.left=Math.max(8,Math.min(e.clientX,innerWidth-cm.offsetWidth-8))+'px';cm.style.top=Math.max(8,Math.min(e.clientY,innerHeight-cm.offsetHeight-8))+'px'};
 cm.onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;hideCm();const[x,y]=cm._p,k=b.dataset.k;
@@ -560,13 +617,15 @@ addEventListener('pointerdown',e=>{if(!e.target.closest('#cm'))hideCm()},true);
 
 function applyTheme(){const s=S.s,d=s.theme=='dark'||s.theme=='auto'&&matchMedia('(prefers-color-scheme:dark)').matches,r=document.documentElement;r.dataset.th=d?'dark':'light';r.dataset.gr=s.grid?'on':'off';r.dataset.an=s.anim?'on':'off';$('meta[name=theme-color]').content=d?'#12161f':'#e8ebf1';$('#tg').innerHTML=ic(d?'sun':'moon',19)}
 matchMedia('(prefers-color-scheme:dark)').onchange=()=>applyTheme();
-$('#tr').innerHTML=`<button id="tg" title="Hell / Dunkel" aria-label="Hell / Dunkel"></button><button id="se" title="Einstellungen" aria-label="Einstellungen">${ic('set',19)}</button>`;
+$('#tr').innerHTML=`<button id="fs" title="Suchen (Strg+F)" aria-label="Suchen">${ic('find',19)}</button><button id="tg" title="Hell / Dunkel" aria-label="Hell / Dunkel"></button><button id="se" title="Einstellungen" aria-label="Einstellungen">${ic('set',19)}</button>`;
 $('#tg').onclick=()=>{S.s.theme=document.documentElement.dataset.th=='dark'?'light':'dark';applyTheme();save()};
 $('#se').onclick=()=>settings();
+$('#fs').onclick=()=>srOpen();
 // Solange das Fenster offen ist, ist der Rest gesperrt; danach geht der Fokus zurück
-let stBack=null;function stOn(on){const s=$('#st');if(isOn('#st')==on)return;s.classList.toggle('on',on);for(const e of document.querySelectorAll('#cv,#home,.pn:not(#ts)'))e.inert=on;
- if(on){stBack=document.activeElement;s.querySelector('[data-x]').focus({preventScroll:true})}else if(stBack&&stBack.isConnected&&!stBack.isContentEditable)stBack.focus({preventScroll:true});hist()}
-const KEYS=[['Doppelklick','neue Notiz'],['Strg + V','Text, Link oder Bild einfügen'],['Eingabe','gewählte Karte bearbeiten'],['Pfeiltasten','Karte oder Board schieben, mit Umschalt schneller'],['Strg + D','duplizieren'],['Entf','löschen'],['Strg + Z / Y','rückgängig / wiederherstellen'],['Strg + Mausrad','zoomen'],['Strg + 0','100 %'],['F','alles anzeigen'],['Mittlere Maustaste','Board überall verschieben'],['Esc','abwählen, dann zurück']];
+let stBack=null;function modal(id,on,foc){const s=$(id);if(isOn(id)==on)return;s.classList.toggle('on',on);for(const e of document.querySelectorAll('#cv,#home,.pn:not(#ts)'))e.inert=on;
+ if(on){stBack=document.activeElement;$(foc).focus({preventScroll:true})}else if(stBack&&stBack.isConnected&&!stBack.isContentEditable)stBack.focus({preventScroll:true});hist()}
+const stOn=on=>modal('#st',on,'#st [data-x]'),srOn=on=>modal('#sr',on,'#sq');
+const KEYS=[['Doppelklick','neue Notiz'],['Strg + F','alle Boards durchsuchen'],['Umschalt + Klick','mehrere Karten auswählen'],['Umschalt + Ziehen','Rahmen um Karten aufziehen'],['Strg + A','alle Karten auswählen'],['Strg + V','Text, Link oder Bild einfügen'],['Eingabe','gewählte Karte bearbeiten'],['Pfeiltasten','Auswahl oder Board schieben, mit Umschalt schneller'],['Strg + D','duplizieren'],['Entf','löschen'],['Strg + Z / Y','rückgängig / wiederherstellen'],['Strg + Mausrad','zoomen'],['Strg + 0','100 %'],['F','alles anzeigen'],['Mittlere Maustaste','Board überall verschieben'],['Esc','abwählen, dann zurück']];
 function settings(){const s=S.s,seg=(k,l)=>`<button data-th="${k}" class="${s.theme==k?'on':''}">${l}</button>`;
  $('#st').innerHTML=`<div class="md" role="dialog" aria-modal="true" aria-label="Einstellungen"><div class="mh"><b>Einstellungen</b><button data-x aria-label="Schließen">✕</button></div>
 <h4>Darstellung</h4><div class="sg">${seg('auto','Automatisch')}${seg('light','Hell')}${seg('dark','Dunkel')}</div>
@@ -609,6 +668,41 @@ function redo(it){const el=cur()&&EL.get(it.id);if(!el||el.contains(document.act
 async function linkMeta(it){if(!it.u)return;const u=it.u,h=hostOf(u);
  try{const j=(await(await fetch('https://api.microlink.io/?url='+encodeURIComponent(u))).json()).data||{};if(it.u!==u)return;
   if(j.image&&j.image.url&&!ytId(u))it.im=j.image.url;if((!it.t||it.t==h)&&j.title)it.t=j.title;save();redo(it)}catch(e){}}
+// ===== Suche über alle Boards =====
+// Auch zum Verschieben: dann stehen nur Boards zur Wahl. Umlaute, Akzente und Großschreibung spielen keine Rolle.
+const fold=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ß/g,'ss');
+let srM='',srL=[],srR=[],srN=0;
+$('#sr').innerHTML=`<div class="sx" role="dialog" aria-modal="true" aria-label="Suche"><div class="sh"><span id="sg" style="display:flex"></span><input id="sq" type="search" autocomplete="off" spellcheck="false" enterkeyhint="go" role="combobox" aria-expanded="true" aria-controls="sl"><button data-x aria-label="Schließen">✕</button></div><div id="sl" role="listbox" aria-label="Treffer"></div></div>`;
+// Alle Boards mit Pfad und alle Karten mit Text; die Suchform wird einmal beim Öffnen vorbereitet
+function srIndex(){const L=[],seen=new Set,add=(o,t)=>{o.f=fold(t);o.ft=fold(o.t);L.push(o)},go=(id,p)=>{const B=S.b[id];if(!B||seen.has(id))return;seen.add(id);const t=B.t||'Board',path=p?p+' › '+t:t;add({b:id,k:'b',t,p,n:B.i.length,x:[]},t);
+  if(srM!='mv')for(const q of B.i){if(q.k=='b')continue;const x=(q.k=='n'?(q.t||'').split('\n'):[q.t,q.u,...q.l.map(i=>i.t)]).filter(i=>i&&i.trim());if(x.length)add({b:id,id:q.id,k:q.k,t:nameOf(q),p:path,x},x.join('\n'))}
+  for(const q of B.i)if(q.k=='b')go(q.r,path)};S.r.forEach(r=>go(r,''));return L}
+// Fundstellen hervorheben; ix ordnet jedes Zeichen der Suchform dem Original zu
+function hl(t,W){let n='',o='',on=0;const ix=[],m=[];for(let i=0;i<t.length;i++){const c=fold(t[i]);for(let k=0;k<c.length;k++)ix.push(i);n+=c}
+ for(const q of W)for(let i=n.indexOf(q);i>=0;i=n.indexOf(q,i+q.length))for(let k=0;k<q.length;k++)m[ix[i+k]]=1;
+ let a=0;for(let i=0;i<=t.length;i++)if(i==t.length||!!m[i]!=on){if(i>a)o+=on?`<mark>${esc(t.slice(a,i))}</mark>`:esc(t.slice(a,i));a=i;on=!!m[i]}return o}
+function srOpen(mode=''){srM=mode;hideCm();const e=document.activeElement;if(e&&e.isContentEditable)e.blur();
+ srL=srIndex();if(mode=='mv'){// nicht aufs selbe Board und nicht in ein mitverschobenes Unterboard
+  const no=new Set([S.p[S.p.length-1]]),go=r=>{if(no.has(r)||!S.b[r])return;no.add(r);S.b[r].i.forEach(q=>q.k=='b'&&go(q.r))};chosen().map(find).forEach(q=>q.k=='b'&&go(q.r));srL=srL.filter(o=>!no.has(o.b))}
+ const q=$('#sq');q.value='';q.placeholder=mode=='mv'?'Verschieben nach …':'Boards und Karten durchsuchen';q.setAttribute('aria-label',q.placeholder);$('#sg').innerHTML=ic(mode||'find',19);srFind();srSize();srOn(true)}
+function srFind(){const q=fold($('#sq').value.trim()),W=q.split(/\s+/).filter(Boolean);let L=srL;
+ if(W.length){L=[];for(const o of srL)if(W.every(x=>o.f.includes(x))){o.s=(o.ft.startsWith(q)?0:W.every(x=>o.ft.includes(x))?1:2)+(o.k=='b'?0:.5);L.push(o)}L.sort((a,b)=>a.s-b.s)}else L=L.filter(o=>o.k=='b');
+ const all=L.length;srR=L.slice(0,60);if(srM=='mv')srR.push({neu:1});srN=0;
+ $('#sl').innerHTML=(W.length?'':`<p style="padding-bottom:4px;font-size:12.5px">${srM=='mv'?chosen().length==1?'1 Karte verschieben nach':chosen().length+' Karten verschieben nach':'Boards'}</p>`)+srR.map((o,i)=>{if(o.neu)return`<div class="si" role="option" id="si${i}" data-n="${i}">${ic('plus',18)}<span><b>Neues Board${W.length?` „${esc($('#sq').value.trim())}“`:''}</b></span></div>`;
+  let x=W.length&&o.x.find(l=>l!=o.t&&W.some(q=>fold(l).includes(q)))||'';if(x){const f=fold(x),at=Math.min(...W.map(q=>f.indexOf(q)).filter(i=>i>=0));if(at>50)x='… '+x.slice(at-30);x=x.slice(0,160)}
+  return`<div class="si" role="option" id="si${i}" data-n="${i}">${ic(o.k,18)}<span><b>${hl(o.t.slice(0,160),W)}</b>${x?`<small>${hl(x,W)}</small>`:''}<small>${o.k=='b'?(o.p?esc(o.p)+' · ':'')+(o.n==1?'1 Element':o.n+' Elemente'):esc(o.p)}</small></span></div>`}).join('')
+  +(all>60?`<p>${all-60} weitere Treffer. Tippe mehr, um sie einzugrenzen.</p>`:W.length&&!all?`<p>${srM=='mv'?'Kein Board mit diesem Namen.':`Nichts gefunden für „${esc($('#sq').value.trim())}“.`}</p>`:'');$('#sl').scrollTop=0;srMark()}
+function srMark(){const s=$('#sl');s.querySelectorAll('.si').forEach((e,i)=>{e.classList.toggle('on',i==srN);e.setAttribute('aria-selected',i==srN)});const e=$('#si'+srN);if(e){$('#sq').setAttribute('aria-activedescendant',e.id);e.scrollIntoView({block:'nearest'})}else $('#sq').removeAttribute('aria-activedescendant')}
+function srGo(i){const o=srR[i];if(!o)return;const name=$('#sq').value.trim();srOn(false);
+ if(srM=='mv'){let id=o.b;if(o.neu){id=uid();S.b[id]={t:name.slice(0,80)||'Neues Board',i:[],a:[],v:{x:300,y:200,z:1}};S.r.push(id)}moveTo(id,chosen());return}
+ if(o.id)vJump(o.id);else{const p=pathTo(o.b);if(p){S.p=p;enter()}}}
+const srSize=()=>$('#sr').style.setProperty('--vh',(window.visualViewport?visualViewport.height:innerHeight)+'px');
+if(window.visualViewport)visualViewport.addEventListener('resize',srSize);
+$('#sq').oninput=srFind;
+$('#sr').onclick=e=>{const o=e.target.closest('.si');if(o)srGo(+o.dataset.n);else if(e.target.id=='sr'||e.target.closest('[data-x]'))srOn(false)};
+$('#sr').onpointermove=e=>{const o=e.target.closest('.si');if(o&&e.pointerType=='mouse'&&(e.movementX||e.movementY)&&srN!=+o.dataset.n){srN=+o.dataset.n;srMark()}};
+$('#sr').onkeydown=e=>{const n=srR.length;if(e.key=='Escape'){e.preventDefault();e.stopPropagation();srOn(false)}else if((e.key=='ArrowDown'||e.key=='ArrowUp')&&n){e.preventDefault();srN=(srN+(e.key=='ArrowDown'?1:n-1))%n;srMark()}else if(e.key=='Enter'&&e.target.id=='sq'&&!e.isComposing){e.preventDefault();srGo(srN)}};
+
 // ===== KI-Sprachassistent =====
 // Ablauf: Mikrofon/Text -> Warteschlange -> KI liefert einen Plan als JSON -> Karten und Pfeile aufs Board (ein Rückgängig-Schritt)
 // Schlüssel liegen getrennt vom Board-Stand und landen deshalb weder im Backup noch im Verlauf.
@@ -777,7 +871,7 @@ function kiApply(p,c){const nb=p.board=='neu'||!c.bid;let bid=c.bid;const refs=n
  let links=0;const linked=new Set;
  for(const l of p.links){const a=refs.get(l.a),b=refs.get(l.b);if(!a||!b||a==b||![a,b].every(id=>B.i.some(q=>q.id==id))||B.a.some(x=>x.a==a&&x.b==b||x.a==b&&x.b==a))continue;B.a.push({id:uid(),a,b});linked.add(a).add(b);links++}
  if(!rows.length&&!links&&!nb)return{rows,links,bid};
- S.p=pathTo(bid);sel=sa=null;document.body.classList.remove('home');crumbs();
+ S.p=pathTo(bid);unsel();document.body.classList.remove('home');crumbs();
  hot=new Set([...rows.map(r=>r.id),...linked]);
  if(neu.length){render();layout(B,neu,p.form,refs.get(p.zentrum))}
  fresh=new Set(neu.map(q=>q.id));if(links)fa='all';render();save();hideHint();showCards(hot);vT=bid;hist();
@@ -865,7 +959,7 @@ pan.onclick=e=>{const j=e.target.closest('[data-j]');if(j){j.dataset.j&&vJump(j.
  else if(v=='undo'){unDo();hot.clear();vDraw()}
  else if(v=='board'){const p=pathTo(target());if(p&&!S.p.length){S.p=p;enter()}if(cur())showCards(new Set(cur().i.map(q=>q.id)))}};
 pan.querySelector('form').onsubmit=e=>{e.preventDefault();const i=$('#kq'),t=i.value;if(!t.trim())return;if(kiReady())i.value='';vSay(t)};
-addEventListener('keydown',e=>{if(e.key=='Escape'&&pan.classList.contains('on')&&!$('#st.on')&&!$('#cm.on')&&!editing()){e.stopImmediatePropagation();vClose()}},true);
+addEventListener('keydown',e=>{if(e.key=='Escape'&&pan.classList.contains('on')&&!dlg()&&!$('#cm.on')&&!editing()){e.stopImmediatePropagation();vClose()}},true);
 // ===== Geräte-Abgleich =====
 // Verschlüsselte Ablage in einem geheimen Gist im GitHub-Konto der Person. Der Code enthält Gist-Kennung, Schlüssel und Zugang.
 // Jedes Feld jeder Karte hat einen Zeitstempel, der neuere Wert gewinnt. Dadurch kommen alle Geräte immer beim selben Stand an,
@@ -900,7 +994,7 @@ function build(){const d={b:{},r:[]},I=new Map,own=new Map(pics(S).filter(q=>isP
   else if(t=='i'){const n=b+'/'+id;I.has(n)||I.set(n,[b,{id}]);if(f&&/^[a-z]{1,3}$/.test(f)&&f!='id')I.get(n)[1][f]=v}
   else if(t=='a'&&okId(id)&&Array.isArray(v)&&okId(v[0])&&okId(v[1]))I.set(k,[b,{id,a:v[0],b:v[1]}])}
  for(const[n,[b,q]]of I){const B=d.b[b];if(!B)continue;if(n[0]=='a'&&n[1]=='/')B.a.push(q);else{if(q.k=='i'&&!q.s&&own.has(q.id))q.s=own.get(q.id);if(okItem(q))B.i.push(q)}}
- d.r=d.r.filter(r=>d.b[r]);
+ tree(d,1);
  for(const B of Object.values(d.b)){const x=Math.min(...B.i.map(q=>q.x),1e9),y=Math.min(...B.i.map(q=>q.y),1e9);B.v=B.i.length?{x:(innerWidth>640?130:30)-x,y:110-y,z:1}:{x:300,y:200,z:1}}
  return d}
 // Eigene Änderungen seit dem letzten Mal mit Zeitstempel versehen; at=1 beim Beitritt, damit die Ablage bei gleichen Karten gewinnt

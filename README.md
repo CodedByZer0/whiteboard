@@ -10,6 +10,8 @@ A free canvas for notes, to-do lists, images, links and arrows. An optional AI v
 
 Download `index.html` and open it in your browser. Double-click the board to add a note, and drag the dot on the edge of a card to connect it to another one. Drop the arrow on an empty spot to create a connected note. All keyboard shortcuts are listed in the settings. The interface is in German.
 
+The search button (`Ctrl+F`) finds text in all boards. To select several cards, hold `Shift` and click them or drag a frame around them. On a phone, hold one card and then tap the others. You can move, color, copy or delete them together, or send them to another board.
+
 ## Install it on your phone (optional)
 
 Host the files on a web address with `https`, for example with GitHub Pages, and open it in Chrome on your phone. Then choose "Add to Home screen". The app starts without the browser bar, works offline and loads the newest version whenever you are online. `sw.js`, `manifest.webmanifest` and the icons are only needed for this.
