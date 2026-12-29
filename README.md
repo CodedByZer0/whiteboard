@@ -16,6 +16,12 @@ Tap the microphone and talk about your idea. After each pause, the assistant add
 
 It works with Claude, ChatGPT or Gemini using your own API key, or with a local model through LM Studio or Ollama. Speech recognition is built into Chrome, Edge and Safari. In other browsers you can type instead.
 
+## Sync between devices (optional)
+
+Keep your phone and PC in step without a server of mine. Set it up once under settings with a GitHub token that has the `gist` scope, then scan the QR code with the other device. The app stores your boards in a secret gist in your own GitHub account, encrypted with a key that only the code contains. Treat the code like a password.
+
+Changes from both devices are merged per card. If both change the same thing, the newer change wins. Settings and AI keys are not synced.
+
 ## Your data
 
 Boards are stored in your browser (`localStorage`, images in IndexedDB). There is no server of mine behind it. Exported backups include your images. API keys are stored in the same browser and are never part of a backup.
@@ -23,6 +29,7 @@ Boards are stored in your browser (`localStorage`, images in IndexedDB). There i
 The app does contact other services in these cases:
 
 - Fonts are loaded from Google Fonts.
+- When you turn on sync, your encrypted boards and images go to your own GitHub account.
 - When you use the AI assistant, what you say, the recent conversation, the names of your boards and the content of the affected board go to the provider you picked.
 - Speech recognition is done by your browser. Chrome sends the audio to Google for this.
 - When you add a link, its address goes to microlink.io for the preview, and its domain goes to Google for the icon. YouTube links load their preview image from YouTube.
@@ -35,4 +42,4 @@ Eine freie Fläche für Notizen, Pfeile und Ideen, auf Wunsch mit KI-Sprachassis
 
 © 2026 Zero. There is no open source licence yet. You are welcome to use the app and read the code. Please ask before you publish a changed version.
 
-The app is not affiliated with Google, OpenAI, Anthropic, LM Studio or Ollama. The Manrope font is loaded from Google Fonts and is under the SIL Open Font License.
+The app is not affiliated with GitHub, Google, OpenAI, Anthropic, LM Studio or Ollama. The Manrope font is loaded from Google Fonts and is under the SIL Open Font License.

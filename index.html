@@ -130,6 +130,8 @@ g:hover>.ln,.ln.sl{stroke:var(--ac);stroke-width:2.6}
 .md input:not(.ck),.md select{width:100%;margin-top:8px;padding:10px 11px;border:1.5px solid var(--ov);border-radius:10px;background:var(--hov);color:var(--ink);font:inherit;outline:0}
 .md input:focus,.md select:focus,#kq:focus{border-color:var(--ac)}
 .kbtn{margin:8px 0;border:0;border-radius:10px;padding:9px 13px;background:var(--hov);color:var(--ink);font:600 13px Manrope,sans-serif;cursor:pointer}
+.md details{margin-top:8px;border-radius:12px;background:var(--soft);padding:12px}.md summary{cursor:pointer;font-weight:600}.md details .nt{margin-top:8px}.md a{color:var(--ac);font-weight:600}
+.yb{display:flex;flex-wrap:wrap;gap:0 8px}.qr{display:block;width:min(260px,100%);margin:6px auto 12px;border-radius:12px}
 .card.hot{box-shadow:0 0 0 3px var(--ac),0 10px 28px #1d243322}
 #vb{right:16px;bottom:72px;width:56px;height:56px;border:0;border-radius:50%;background:var(--ac);color:#fff;cursor:pointer;display:grid;place-content:center;z-index:5;transition:transform .2s var(--sp)}#vb:hover{transform:scale(1.07)}
 .home #vb{bottom:16px}.vo #vb{display:none}
@@ -227,7 +229,7 @@ function norm(d){if(!d||!d.b)return d;
 // seen: zuletzt gesehener Speicherinhalt, base: derselbe Stand als Objekt (gemeinsame Basis beim Zusammenführen)
 let seen=null,base=null;
 try{seen=localStorage.getItem(KEY);S=norm(JSON.parse(seen));base=norm(JSON.parse(seen))}catch(e){}
-if(!S||!S.b)S=seed();
+const seeded=!S||!S.b;if(seeded)S=seed();
 if(!base||!base.b)base={b:{},r:[],s:{}};
 const DS={theme:'auto',grid:1,anim:1,tips:0};
 S.s=Object.assign({},DS,S.s);S.r=S.r.filter(r=>S.b[r]);S.p=[];
@@ -244,10 +246,10 @@ const dbx=(mode,f)=>idb.then(d=>new Promise((ok,no)=>{const t=d.transaction('img
 const PIC=new Map,picId=s=>typeof s=='string'&&s.startsWith('img:')?s.slice(4):'';
 const isPic=s=>typeof s=='string'&&s.startsWith('data:image/');
 async function picIn(data){const id=uid();try{await dbx('readwrite',o=>o.put(data,id));PIC.set(id,data);return'img:'+id}catch(e){return data}}
-async function picGet(id){if(!PIC.has(id)){const d=await dbx('readonly',o=>o.get(id)).catch(()=>{});if(d)PIC.set(id,d)}return PIC.get(id)}
+async function picGet(id){if(!PIC.has(id)){const d=await dbx('readonly',o=>o.get(id)).catch(()=>{});if(d)PIC.set(id,d)}return PIC.get(id)||syPic(id)}
 const pics=d=>Object.values(d.b).flatMap(B=>B.i).filter(q=>q.k=='i');
 const picsOut=async d=>{for(const q of pics(d))if(isPic(q.s))q.s=await picIn(q.s)};
-const showPics=()=>w.querySelectorAll('img[data-s]').forEach(async el=>{const d=await picGet(el.dataset.s);if(d)el.src=d;else el.alt='Bild nicht gefunden'});
+const showPics=()=>w.querySelectorAll('img[data-s]').forEach(async el=>{const d=await picGet(el.dataset.s);if(d)el.src=d;else el.alt=sy?'Bild wird noch übertragen':'Bild nicht gefunden'});
 // Unbenutzte Bilder erst löschen, wenn sie seit einem Tag verwaist sind (Rückgängig und andere Tabs brauchen sie evtl. noch)
 async function picClean(){try{const used=new Set(pics(S).map(q=>picId(q.s))),old=JSON.parse(localStorage.getItem('whiteboard.gc')||'{}'),now=Date.now(),next={};
   for(const id of await dbx('readonly',o=>o.getAllKeys()))if(!used.has(id)){const t=old[id]||now;if(now-t>864e5)await dbx('readwrite',o=>o.delete(id));else next[id]=t}
@@ -273,10 +275,10 @@ function adopt(raw){const get=()=>norm(JSON.parse(raw));let t;try{t=get();if(!t|
  mObj(S.s,base.s,t.s||{});seen=raw;base=get();applyTheme();return diff}
 function persist(){let diff=0;
  try{const raw=localStorage.getItem(KEY);if(raw&&raw!==seen)diff=adopt(raw);
-  const s=J(S);localStorage.setItem(KEY,s);seen=s;base=JSON.parse(s)}
+  const s=J(S);localStorage.setItem(KEY,s);seen=s;base=JSON.parse(s);syncSoon()}
  catch(e){toast('Speicher voll – Änderungen sind nicht gesichert. Bitte Backup exportieren')}
  if(diff)refresh()}
-addEventListener('storage',e=>{if(e.key!=KEY)return;const raw=localStorage.getItem(KEY);if(raw&&raw!==seen&&adopt(raw))refresh()});
+addEventListener('storage',e=>{if(e.key!=KEY)return;const raw=localStorage.getItem(KEY);if(raw&&raw!==seen&&adopt(raw)){refresh();syncSoon()}});
 // Neu zeichnen; während Ziehen oder Tippen erst danach
 let stale=0,drag=null;
 const editing=()=>document.activeElement&&document.activeElement.isContentEditable;
@@ -492,6 +494,7 @@ function settings(){const s=S.s,seg=(k,l)=>`<button data-th="${k}" class="${s.th
 <label class="tl"><input type="checkbox" class="ck" data-k="grid"${s.grid?' checked':''}>Punktraster anzeigen</label>
 <label class="tl"><input type="checkbox" class="ck" data-k="anim"${s.anim?' checked':''}>Animationen</label>
 <label class="tl"><input type="checkbox" class="ck" data-k="tips"${s.tips<TIPS?' checked':''}>Bedienungstipps beim Start</label>
+${syBox()}
 ${kiForm()}
 <h4>Daten</h4><div class="sg"><button data-d="ex">Sichern (Export)</button><button data-d="im">Laden (Import)</button></div></div>`;
  $('#st').classList.add('on')}
@@ -778,7 +781,136 @@ pan.onclick=e=>{const j=e.target.closest('[data-j]');if(j){j.dataset.j&&vJump(j.
  else if(v=='board'){const p=pathTo(target());if(p&&!S.p.length){S.p=p;enter()}if(cur())showCards(new Set(cur().i.map(q=>q.id)))}};
 pan.querySelector('form').onsubmit=e=>{e.preventDefault();const i=$('#kq'),t=i.value;if(!t.trim())return;if(kiReady())i.value='';vSay(t)};
 addEventListener('keydown',e=>{if(e.key=='Escape'&&pan.classList.contains('on')&&!$('#st.on')&&!$('#cm.on')&&!editing()){e.stopImmediatePropagation();vClose()}},true);
+// ===== Geräte-Abgleich =====
+// Verschlüsselte Ablage in einem geheimen Gist im GitHub-Konto der Person. Der Code enthält Gist-Kennung, Schlüssel und Zugang.
+// Jedes Feld jeder Karte hat einen Zeitstempel, der neuere Wert gewinnt. Dadurch kommen alle Geräte immer beim selben Stand an,
+// auch wenn zwei gleichzeitig schreiben oder eines lange offline war. v = null bedeutet gelöscht.
+const SYKEY='whiteboard.sync',GH='https://api.github.com/gists';
+let sy=null;try{sy=JSON.parse(localStorage.getItem(SYKEY))}catch(e){}
+let syM=null,syR={},syTag='',syClock=0,syRun=0,syAgain=0,syT,syErr='',syAt=0,syLead=0,syFiles=[],syAuth=0;
+const sdb=new Promise((ok,no)=>{const q=indexedDB.open('whiteboard-sync',1);q.onupgradeneeded=()=>q.result.createObjectStore('m');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});sdb.catch(()=>{});
+const sdbx=(mode,f)=>sdb.then(d=>new Promise((ok,no)=>{const t=d.transaction('m',mode),q=f(t.objectStore('m'));t.oncomplete=()=>ok(q.result);t.onabort=()=>no(t.error)}));
+const syKeep=()=>sdbx('readwrite',o=>o.put({id:sy.id,M:syM},'stand')).catch(()=>{}),syCfg=()=>localStorage.setItem(SYKEY,J(sy));
+const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)},un64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const pipe=async(u,s)=>new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(s)).arrayBuffer());
+const syKey=()=>crypto.subtle.importKey('raw',un64(sy.key.replace(/-/g,'+').replace(/_/g,'/')),'AES-GCM',false,['encrypt','decrypt']);
+async function seal(o){const iv=crypto.getRandomValues(new Uint8Array(12)),z=await pipe(new TextEncoder().encode(J(o)),new CompressionStream('gzip')),c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},await syKey(),z)),r=new Uint8Array(12+c.length);r.set(iv);r.set(c,12);return b64(r)}
+async function unseal(t){let z;try{const u=un64(t);z=await crypto.subtle.decrypt({name:'AES-GCM',iv:u.subarray(0,12)},await syKey(),u.subarray(12))}catch(e){throw new Error('Der Code passt nicht zu den gespeicherten Daten.')}
+ return JSON.parse(new TextDecoder().decode(await pipe(z,new DecompressionStream('gzip'))))}
+async function gh(path,o={}){let r;try{r=await fetch(GH+path,{...o,cache:'no-store',headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+sy.token,...(o.body?{'Content-Type':'application/json'}:{}),...o.headers}})}catch(e){throw new Error('Offline. Der Abgleich läuft weiter, sobald du Internet hast.')}
+ if(r.status==304)return null;if(r.ok)return{j:await r.json(),tag:r.headers.get('etag')||''};
+ const s=r.status,e=new Error(s==401?'Der GitHub-Zugang ist abgelaufen oder ungültig. Erstelle einen neuen.':s==403||s==429?'GitHub lehnt gerade ab. Entweder fehlt dem Zugang das Recht „gist“, oder es waren zu viele Anfragen.':s==404?(path?'Die Ablage bei GitHub wurde nicht gefunden.':'Dem Zugang fehlt das Recht „gist“.'):'GitHub meldet Fehler '+s+'.');e.status=s;throw e}
+// GitHub liefert Dateien nur bis 1 MB direkt mit, deshalb in Stücken ablegen
+const cutUp=(name,t)=>{const f={};for(let i=0,n=0;i<t.length;i+=9e5)f[name+'.'+n++]={content:t.slice(i,i+9e5)};return f};
+const joinUp=(files,name)=>{let t='',n=0,f;while(f=files[name+'.'+n++]){if(f.truncated)throw new Error('Die Ablage ist zu groß für GitHub.');t+=f.content}return t};
+const post=(files,d)=>gh('',{method:'POST',body:J({description:d,public:false,files})});
+
+// Board-Stand <-> flache Liste einzelner Felder. Ansicht und Einstellungen bleiben je Gerät.
+function flat(d){const F={};for(const r of d.r)F['r/'+r]=1;
+ for(const[b,B]of Object.entries(d.b)){F[`b/${b}/t`]=B.t||'';for(const q of B.i)for(const k in q)if(k!='id'&&q[k]!==undefined&&!(k=='s'&&isPic(q.s)))F[`i/${b}/${q.id}/${k}`]=q[k];for(const a of B.a)F[`a/${b}/${a.id}`]=[a.a,a.b]}return F}
+const val=k=>syM[k]?syM[k][1]:null,okItem=q=>okId(q.id)&&DW.hasOwnProperty(q.k)&&okNum(q.x)&&okNum(q.y)&&okNum(q.w)&&(okNum(q.c)||okHex(q.c))&&Array.isArray(q.l)&&q.l.every(x=>x&&typeof x.t=='string')&&(q.k!='b'||okId(q.r));
+function build(){const d={b:{},r:[]},I=new Map;
+ for(const k in syM){const v=val(k);if(v===null)continue;const[t,b,id,f]=k.split('/');if(!okId(b))continue;
+  if(t=='b')(d.b[b]??={t:'',i:[],a:[]}).t=String(v);else if(t=='r')d.r.push(b);
+  else if(t=='i'){const n=b+'/'+id;I.has(n)||I.set(n,[b,{id}]);if(f&&/^[a-z]{1,3}$/.test(f)&&f!='id')I.get(n)[1][f]=v}
+  else if(t=='a'&&okId(id)&&Array.isArray(v)&&okId(v[0])&&okId(v[1]))I.set(k,[b,{id,a:v[0],b:v[1]}])}
+ for(const[n,[b,q]]of I){const B=d.b[b];if(!B)continue;if(n[0]=='a'&&n[1]=='/')B.a.push(q);else if(okItem(q))B.i.push(q)}
+ d.r=d.r.filter(r=>d.b[r]);
+ for(const B of Object.values(d.b)){const x=Math.min(...B.i.map(q=>q.x),1e9),y=Math.min(...B.i.map(q=>q.y),1e9);B.v=B.i.length?{x:(innerWidth>640?130:30)-x,y:110-y,z:1}:{x:300,y:200,z:1}}
+ return d}
+// Eigene Änderungen seit dem letzten Mal mit Zeitstempel versehen; at=1 beim Beitritt, damit die Ablage bei gleichen Karten gewinnt
+function stamp(at){const F=flat(S);let n=0;for(const k of new Set([...Object.keys(F),...Object.keys(syM)])){if(k[0]=='p')continue;const v=k in F?F[k]:null;if(J(v)!==J(val(k))){if(v===null&&!syM[k])continue;syM[k]=[at||(syClock=Math.max(Date.now(),syClock+1)),v];n++}}return n}
+const newer=(a,b)=>!b||a[0]>b[0]||a[0]==b[0]&&J(a[1])>J(b[1]);
+const syOld=e=>e[1]===null&&Date.now()-e[0]>180*864e5;
+// Fremde Änderungen übernehmen, auch in den Verlauf, damit Rückgängig sie nicht löscht
+function take(){let n=0,p=0;for(const k in syR){const e=syR[k];if(!Array.isArray(e)||!okNum(e[0])||syOld(e)||!newer(e,syM[k]))continue;if(J(e[1])!==J(val(k)))k[0]=='p'?p++:n++;syM[k]=e;syClock=Math.max(syClock,e[0])}
+ if(n){const b=JSON.parse(J({b:S.b,r:S.r})),t=J(build()),get=()=>JSON.parse(t),m=s=>{const d=JSON.parse(s);merge(d,b,get());return snapOf(d)};
+  U=U.map(m);R=R.map(m);last=m(last);merge(S,b,get());persist();refresh()}
+ if(p)showPics()}
+async function syPull(){const r=await gh('/'+sy.id,syTag?{headers:{'If-None-Match':syTag}}:{});if(!r)return;const t=joinUp(r.j.files,'stand');if(!t)throw new Error('In der Ablage liegt kein Whiteboard.');syR=await unseal(t);syFiles=Object.keys(r.j.files);syTag=r.tag}
+async function syPush(){const M={};for(const k in syM)if(!syOld(syM[k]))M[k]=syM[k];if(!Object.keys(M).some(k=>newer(M[k],syR[k])))return;
+ const f=cutUp('stand',await seal(M));for(const n of syFiles)if(n.startsWith('stand.')&&!f[n])f[n]=null;
+ await gh('/'+sy.id,{method:'PATCH',body:J({files:f})});syFiles=[...syFiles.filter(n=>f[n]!==null),...Object.keys(f).filter(n=>f[n]&&!syFiles.includes(n))];syR=JSON.parse(J(M))}
+// Bilder einmalig und getrennt ablegen, damit der regelmäßige Abgleich klein bleibt
+async function syPics(){const need=[...new Set(pics(S).map(q=>picId(q.s)))].filter(id=>id&&!val('p/'+id));
+ while(need.length){const g=[],f={};for(const id of need.splice(0,5)){const d=PIC.get(id)||await dbx('readonly',o=>o.get(id)).catch(()=>{});if(!d)continue;Object.assign(f,cutUp(id,await seal(d)));g.push(id)}
+  if(!g.length)continue;const r=await post(f,'Whiteboard: Bilder (verschlüsselt)');for(const id of g)syM['p/'+id]=[syClock=Math.max(Date.now(),syClock+1),r.j.id]}}
+const syLoad=new Map;
+function syPic(id){const g=sy&&syM&&val('p/'+id);if(!g||!/^\w+$/.test(g))return;if(!syLoad.has(id))syLoad.set(id,(async()=>{try{const r=await gh('/'+g),t=joinUp(r.j.files,id),d=t&&await unseal(t);if(isPic(d)){PIC.set(id,d);await dbx('readwrite',o=>o.put(d,id)).catch(()=>{});return d}}catch(e){}finally{syLoad.delete(id)}})());return syLoad.get(id)}
+async function sync(){if(!sy||!syM||!syLead||drag)return;if(syRun){syAgain=1;return}syRun=1;syAgain=0;const c=sy;clearTimeout(syT);syDraw();
+ try{await syPics();if(sy!==c)return;await syPull();if(sy!==c)return;stamp();take();await syKeep();await syPush();syErr='';syAuth=0;syAt=Date.now()}
+ catch(e){if(sy===c){if(syErr!=e.message&&!/^Offline/.test(e.message))toast('Abgleich: '+e.message);syErr=e.message;syAuth=e.status==401}}
+ finally{syRun=0;syDraw();if(sy&&syAgain)syncSoon()}}
+function syncSoon(){if(!sy||!syLead)return;clearTimeout(syT);syT=setTimeout(sync,2500)}
+setInterval(()=>{if(!document.hidden)sync()},20000);
+document.addEventListener('visibilitychange',()=>sync());addEventListener('online',()=>sync());
+// Nur ein Tab je Gerät gleicht ab, die anderen bekommen die Änderungen über den gemeinsamen Speicher
+async function syStart(){if(!sy)return;const c=sy,go=async()=>{const r=await sdbx('readonly',o=>o.get('stand')).catch(()=>{});if(sy!==c)return;
+  syR={};syTag='';syFiles=[];syM=r&&r.id==c.id?r.M:null;if(!syM){syM={};stamp(1)}for(const k in syM)syClock=Math.max(syClock,syM[k][0]);syLead=1;sync()};
+ if(syLead||!navigator.locks)return go();navigator.locks.request('whiteboard-sync',async()=>{if(!sy)return;await go();await new Promise(()=>{})})}
+addEventListener('storage',e=>{if(e.key!=SYKEY)return;let n=null;try{n=JSON.parse(e.newValue)}catch(x){}const was=sy;sy=n;if(!n){syM=null;syErr=''}else if(!was||was.id!=n.id||was.key!=n.key){syM=null;syStart()}syDraw()});
+
+const syCode=()=>`WB1.${sy.id}.${sy.key}.${sy.token}`;
+const syLink=()=>/^https?:$/.test(location.protocol)?location.href.split('#')[0]+'#sync='+syCode():syCode();
+const syCan=()=>window.isSecureContext&&window.crypto&&crypto.subtle&&window.CompressionStream;
+async function syNew(token){const old=sy;sy={token,key:b64(crypto.getRandomValues(new Uint8Array(16))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};syM={};syR={};stamp();
+ try{const f=cutUp('stand',await seal(syM)),r=await post(f,'Whiteboard: Geräte-Abgleich (verschlüsselt, nicht löschen)');sy.id=r.j.id;syFiles=Object.keys(f);syR=JSON.parse(J(syM));syCfg();await syKeep();syErr='';await syStart()}catch(e){sy=old;syM=null;if(old)syStart();throw e}}
+async function syJoin(text){const m=text.trim().match(/WB1\.(\w+)\.([\w-]{22})\.([\w-]+)$/);if(!m)throw new Error('Das ist kein gültiger Whiteboard-Code.');
+ const old=sy,oldM=syM,n={id:m[1],key:m[2],token:m[3]};
+ if(old&&old.id==n.id&&old.key==n.key){old.token=n.token;syCfg();syErr='';syAuth=0;await sync();return}
+ if(!confirm('Dieses Gerät mit dem anderen verbinden?\n\nDie Boards beider Geräte werden zusammengeführt. Bei gleichen Karten gilt der Stand des anderen Geräts.\n\nBestätige nur, wenn der Code von deinem eigenen Gerät stammt.'))return;
+ while(syRun)await new Promise(r=>setTimeout(r,100));
+ sy=n;syM=null;syTag='';syR={};try{await syPull()}catch(e){sy=old;syM=oldM;syTag='';throw e}
+ // Unberührtes Beispiel-Board nicht mit übertragen
+ if(localStorage.getItem('whiteboard.seed')===snap()){S.b={};S.r=[];S.p=[];save();refresh()}
+ syCfg();await sdbx('readwrite',o=>o.delete('stand')).catch(()=>{});await syStart();toast('Gerät verbunden')}
+function syOff(){localStorage.removeItem(SYKEY);sy=null;syM=null;syErr='';sdbx('readwrite',o=>o.delete('stand')).catch(()=>{});syDraw()}
+
+// QR-Code (Byte-Modus, Fehlerkorrektur L, bis Version 12)
+function qr(text){const T=[0,[7,1,19],[10,1,34],[15,1,55],[20,1,80],[26,1,108],[18,2,68],[20,2,78],[24,2,97],[30,2,116],[18,2,68,2],[20,4,81],[24,2,92,2]],D=new TextEncoder().encode(text);
+ const size=v=>T[v][1]*T[v][2]+(T[v][3]||0)*(T[v][2]+1);let v=1;while(v<13&&size(v)*8<4+(v>9?16:8)+D.length*8)v++;if(v>12)return'';
+ const bits=[],add=(x,n)=>{for(let i=n-1;i>=0;i--)bits.push(x>>i&1)};add(4,4);add(D.length,v>9?16:8);D.forEach(x=>add(x,8));const cap=size(v)*8;add(0,Math.min(4,cap-bits.length));while(bits.length%8)bits.push(0);for(let p=236;bits.length<cap;p^=253)add(p,8);
+ const C=[];for(let i=0;i<cap;i+=8)C.push(parseInt(bits.slice(i,i+8).join(''),2));
+ const E=[],L=[];for(let i=0,x=1;i<255;i++){E[i]=x;L[x]=i;x<<=1;if(x>255)x^=285}const mul=(a,b)=>a&&b?E[(L[a]+L[b])%255]:0,[ec,n1,d1,n2=0]=T[v];
+ let g=[1];for(let i=0;i<ec;i++){const h=Array(g.length+1).fill(0);g.forEach((x,j)=>{h[j]^=x;h[j+1]^=mul(x,E[i])});g=h}
+ const Bl=[],Ec=[];for(let i=0,p=0;i<n1+n2;i++){const n=d1+(i>=n1?1:0),b=C.slice(p,p+=n),r=[...b,...Array(ec).fill(0)];for(let j=0;j<n;j++){const x=r[j];if(x)g.forEach((y,k)=>r[j+k]^=mul(y,x))}Bl.push(b);Ec.push(r.slice(n))}
+ const out=[];for(let i=0;i<=d1;i++)for(const b of Bl)i<b.length&&out.push(b[i]);for(let i=0;i<ec;i++)for(const b of Ec)out.push(b[i]);
+ const N=17+4*v,M=Array.from({length:N},()=>Array(N).fill(null)),set=(r,c,x)=>{if(r>=0&&c>=0&&r<N&&c<N)M[r][c]=x?1:0};
+ for(const[r,c]of[[0,0],[0,N-7],[N-7,0]])for(let i=-1;i<8;i++)for(let j=-1;j<8;j++)set(r+i,c+j,i>=0&&i<7&&j>=0&&j<7&&(i%6==0||j%6==0||i>1&&i<5&&j>1&&j<5));
+ const al=v<2?[]:v<7?[6,4*v+10]:[6,2*v+8,4*v+10];for(const r of al)for(const c of al)if(M[r][c]===null)for(let i=-2;i<3;i++)for(let j=-2;j<3;j++)set(r+i,c+j,Math.max(Math.abs(i),Math.abs(j))!=1);
+ for(let i=8;i<N-8;i++){M[6][i]??=1-i%2;M[i][6]??=1-i%2}
+ const bch=(x,p,n)=>{let r=x<<n;for(let i=31-Math.clz32(r);i>=n;i--)if(r>>i&1)r^=p<<i-n;return x<<n|r},f=bch(8,1335,10)^21522;
+ for(let i=0;i<15;i++){const b=f>>i&1;set(i<6?i:i<8?i+1:N-15+i,8,b);set(8,i<8?N-1-i:i<9?7:14-i,b)}set(N-8,8,1);
+ if(v>6){const x=bch(v,7973,12);for(let i=0;i<18;i++){const b=x>>i&1,a=i/3|0,c=i%3+N-11;set(a,c,b);set(c,a,b)}}
+ let k=0,up=1;for(let c=N-1;c>0;c-=2){if(c==6)c--;for(let i=0;i<N;i++){const r=up?N-1-i:i;for(const d of[c,c-1])if(M[r][d]===null){const b=(out[k>>3]||0)>>7-k%8&1;k++;M[r][d]=b^((r+d)%2==0?1:0)}}up^=1}
+ return`<svg class="qr" viewBox="-4 -4 ${N+8} ${N+8}" shape-rendering="crispEdges" role="img" aria-label="QR-Code zum Verbinden"><rect x="-4" y="-4" width="${N+8}" height="${N+8}" fill="#fff"/><path fill="#000" d="${M.map((r,y)=>r.map((x,i)=>x?`M${i} ${y}h1v1h-1z`:'').join('')).join('')}"/></svg>`}
+
+const GHT='https://github.com/settings/tokens/new?scopes=gist&description=Whiteboard-Abgleich';
+const syState=()=>syRun?'Gleicht ab …':syErr||(syAt?'Abgeglichen um '+new Date(syAt).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}):syLead?'Verbunden':'Ein anderer Tab gleicht ab');
+const syTok=t=>`<input type="password" autocomplete="off" id="yt" aria-label="GitHub-Zugang" placeholder="Zugang einfügen (ghp_…)"><button class="kbtn" data-y="${t}">${t=='neu'?'Abgleich einrichten':'Zugang erneuern'}</button>`;
+function syForm(){if(!syCan())return'<p class="nt">Der Abgleich braucht einen aktuellen Browser und eine sichere Adresse (https).</p>';
+ if(!sy)return`<p class="nt">Haltet Handy und PC automatisch auf demselben Stand. Deine Boards liegen dafür verschlüsselt in deinem eigenen GitHub-Konto.</p>
+<details><summary>Erstes Gerät einrichten</summary><p class="nt">1. <a href="${GHT}" target="_blank" rel="noopener">Zugang bei GitHub erstellen</a>. Das Recht „gist“ ist schon gewählt. Stell das Ablaufdatum ein und klick unten auf „Generate token“.</p><p class="nt">2. Kopiere den Zugang und füge ihn hier ein.</p>${syTok('neu')}</details>
+<details><summary>Mit Code verbinden</summary><p class="nt">Öffne auf dem anderen Gerät „Weiteres Gerät verbinden“. Scanne den QR-Code mit der Kamera oder füge den Code hier ein.</p><input type="password" autocomplete="off" id="yc" aria-label="Code vom anderen Gerät" placeholder="Code (WB1.…)"><button class="kbtn" data-y="code">Verbinden</button></details>`;
+ return`${syAuth?`<p class="nt"><a href="${GHT}" target="_blank" rel="noopener">Neuen Zugang bei GitHub erstellen</a> und hier einfügen. Danach den Code auf deinen anderen Geräten neu scannen.</p>${syTok('token')}`:''}<div class="yb"><button class="kbtn" data-y="jetzt">Jetzt abgleichen</button><button class="kbtn" data-y="qr">Weiteres Gerät verbinden</button><button class="kbtn" data-y="aus">Trennen</button></div><div id="yq"></div>`}
+const syMsg=t=>{const e=$('#ys');if(e)e.textContent=t};
+function syDraw(full){const e=$('#yf');if(e&&(full||e.dataset.on!=(sy?1:0)+''+syAuth)){e.innerHTML=syForm();e.dataset.on=(sy?1:0)+''+syAuth}if(sy)syMsg(syState())}
+const syBox=()=>`<h4>Geräte abgleichen</h4><p class="nt" id="ys" role="status">${sy?esc(syState()):''}</p><div id="yf" data-on="${(sy?1:0)+''+syAuth}">${syForm()}</div>`;
+$('#st').addEventListener('click',async e=>{const b=e.target.closest('[data-y]');if(!b||b.disabled)return;const y=b.dataset.y;
+ if(y=='jetzt'){sync();return}
+ if(y=='aus'){if(confirm('Dieses Gerät trennen?\n\nDie Boards bleiben hier und auf den anderen Geräten erhalten, werden aber nicht mehr abgeglichen.')){syOff();syMsg('Getrennt')}return}
+ if(y=='qr'){const q=$('#yq');if(q.innerHTML){q.innerHTML='';return}const web=syLink()!=syCode();
+  q.innerHTML=qr(syLink())+`<p class="nt">${web?'Scanne den Code mit der Kamera des anderen Geräts und öffne den Link.':'Du hast die Datei direkt geöffnet. Scanne den Code, kopiere den Text und füge ihn auf dem anderen Gerät unter „Mit Code verbinden“ ein.'} Behandle ihn wie ein Passwort: Wer ihn hat, kann deine Boards und deine Gists lesen und ändern.</p><button class="kbtn" data-y="kopie">Code kopieren</button>`;q.scrollIntoView({block:'nearest'});return}
+ if(y=='kopie'){try{await navigator.clipboard.writeText(syCode());toast('Code kopiert')}catch(x){toast('Kopieren wurde vom Browser blockiert')}return}
+ b.disabled=true;syMsg('Verbinde …');
+ try{if(y=='neu'||y=='token'){const t=$('#yt').value.trim();if(!/^[\w-]{20,}$/.test(t))throw new Error('Füge den Zugang von GitHub ein.');if(y=='neu')await syNew(t);else{sy.token=t;syCfg();await sync()}}
+  else if(y=='code')await syJoin($('#yc').value);syDraw(1);if(!sy)syMsg('')}
+ catch(x){syMsg(x.message)}b.disabled=false});
+// Verbindungslink aus dem QR-Code; der Code verschwindet sofort aus der Adresse
+async function syHash(){const m=location.hash.match(/^#sync=(.+)$/);if(!m)return;history.replaceState(null,'',location.pathname+location.search);if(!syCan()){toast('Der Abgleich geht in diesem Browser nicht');return}
+ try{await syJoin(decodeURIComponent(m[1]))}catch(e){toast(e.message)}syDraw(1)}
+addEventListener('hashchange',syHash);
 applyTheme();
 // Bilder aus alten Ständen einmalig nach IndexedDB umziehen, dann starten
-picsOut(S).then(()=>{last=snap();enter();picClean()});
+picsOut(S).then(()=>{last=snap();if(seeded)try{localStorage.setItem('whiteboard.seed',last)}catch(e){}enter();picClean();return syStart()}).then(syHash);
 </script></body></html>
