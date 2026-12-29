@@ -2,7 +2,7 @@
 
 **Early Access.** You can use it already, but I am still building it. Things may change or break, so export a backup of your boards now and then.
 
-A free canvas for notes, to-do lists, images, links and arrows. Everything lives in one HTML file, with nothing to install.
+A free canvas for notes, to-do lists, images, links and arrows. An optional AI voice assistant turns spoken ideas into short cards and diagrams. Everything lives in one HTML file, with nothing to install.
 
 ![A board with notes, lists and arrows](screenshot.png)
 
@@ -10,21 +10,29 @@ A free canvas for notes, to-do lists, images, links and arrows. Everything lives
 
 Download `index.html` and open it in your browser. Double-click the board to add a note, and drag the dot on the edge of a card to connect it to another one. The interface is in German.
 
+## AI voice assistant (optional)
+
+Tap the microphone and talk about your idea. After each pause, the assistant adds short cards to the board and connects them. The voice tab shows which board and which cards it is working on. Each step can be undone with one click.
+
+It works with Claude, ChatGPT or Gemini using your own API key, or with a local model through LM Studio or Ollama. Speech recognition is built into Chrome, Edge and Safari. In other browsers you can type instead.
+
 ## Your data
 
-Boards are stored in your browser (`localStorage`, images in IndexedDB). There is no server of mine behind it. Exported backups include your images.
+Boards are stored in your browser (`localStorage`, images in IndexedDB). There is no server of mine behind it. Exported backups include your images. API keys are stored in the same browser and are never part of a backup.
 
 The app does contact other services in these cases:
 
 - Fonts are loaded from Google Fonts.
+- When you use the AI assistant, what you say, the recent conversation, the names of your boards and the content of the affected board go to the provider you picked.
+- Speech recognition is done by your browser. Chrome sends the audio to Google for this.
 - When you add a link, its address goes to microlink.io for the preview, and its domain goes to Google for the icon. YouTube links load their preview image from YouTube.
 
 ## Kurz auf Deutsch
 
-Eine freie Fläche für Notizen, Pfeile und Ideen. `index.html` herunterladen, im Browser öffnen, loslegen. Das Whiteboard ist noch im Early Access, ich baue weiter daran.
+Eine freie Fläche für Notizen, Pfeile und Ideen, auf Wunsch mit KI-Sprachassistent. `index.html` herunterladen, im Browser öffnen, loslegen. Das Whiteboard ist noch im Early Access, ich baue weiter daran.
 
 ## Copyright
 
 © 2026 Zero. There is no open source licence yet. You are welcome to use the app and read the code. Please ask before you publish a changed version.
 
-The app is not affiliated with Google. The Manrope font is loaded from Google Fonts and is under the SIL Open Font License.
+The app is not affiliated with Google, OpenAI, Anthropic, LM Studio or Ollama. The Manrope font is loaded from Google Fonts and is under the SIL Open Font License.
