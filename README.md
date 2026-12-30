@@ -32,13 +32,20 @@ Changes from both devices are merged per card. If both change the same thing, th
 
 Boards with more than 400 cards only draw what is on screen, and below 40% zoom they switch to an overview with large titles. In a test, a board with one million cards and 50,000 images still moved at 60 frames per second.
 
-Saving is the limit: The browser gives the app about 5 MB for all boards together, which is roughly 24,000 written cards. Images are stored separately and don't count. The app warns you when the space is full.
+Boards are split into tiles in the browser's database (IndexedDB), and only changed tiles are saved. Up to 20,000 cards in total everything stays loaded. Above that, only the open board is loaded, and on a very large board only the tiles around your view. The limit is the free space your browser allows. The app warns you when it is full.
+
+Above 20,000 cards a few things work differently:
+
+- Device sync pauses, and nothing is deleted on either side.
+- "Select all" selects only the cards in view.
+- The assistant sees only the cards near your view.
+- Backups are written line by line as `.jsonl`. They load the same way as the normal `.json` backups.
 
 To test your own device, open `stresstest.html` on your web address. It uses made-up cards and never touches your boards.
 
 ## Your data
 
-Boards are stored in your browser (`localStorage`, images in IndexedDB). There is no server of mine behind it. Exported backups include your images. API keys are stored in the same browser and are never part of a backup.
+Boards and images are stored in your browser (IndexedDB). Clearing the browser's site data deletes them, so export a backup now and then. If you used an older version, its boards are moved over on the first start and the old copy stays untouched in `localStorage`. There is no server of mine behind it. Exported backups include your images. API keys are stored in the same browser and are never part of a backup.
 
 The app does contact other services in these cases:
 
