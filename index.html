@@ -215,7 +215,7 @@ body.hs:not(.home) #sb{display:flex;animation:fi .15s}.mv #sb{opacity:0;pointer-
 .gk.weg{transition:transform .2s,opacity .2s;transform:scale(.8);opacity:0;pointer-events:none}
 .gt{position:absolute;left:0;top:0;transform:translate(4px,-60%) scale(var(--gz,1));transform-origin:0 50%;padding:2px 9px;border-radius:9px;background:var(--ac);color:#fff;font:700 11px/16px Manrope,sans-serif;pointer-events:none}[data-th=dark] .gt{color:#06211d}.gk.loeschen .gt{background:#c0392b;color:#fff}
 .gx{position:absolute;right:-6px;bottom:0;display:flex;gap:5px;transform:translateY(55%) scale(var(--gz,1));transform-origin:100% 50%}.gx button{width:32px;height:32px;padding:0;border:0;border-radius:50%;background:var(--card);color:var(--ink);box-shadow:0 1px 3px #1d243340,0 4px 12px #1d243326;font:700 15px/32px Manrope,sans-serif;cursor:pointer}.gx [data-g=ok]{background:var(--ac);color:#fff}[data-th=dark] .gx [data-g=ok]{color:#06211d}
-.gp{aspect-ratio:4/3;display:grid;place-content:center;justify-items:center;gap:8px;background:var(--soft);color:var(--mut);font-size:12.5px}.gp[data-st=laedt]{animation:kpl .8s infinite alternate}@keyframes kpl{to{opacity:.55}}.gp:has(img){display:block;aspect-ratio:auto}.gp img{animation:fi .4s}.gi.ki .gp img{border-radius:10px 10px 0 0}
+.gp{aspect-ratio:4/3;display:grid;place-content:center;justify-items:center;gap:8px;background:var(--soft);color:var(--mut);font-size:12.5px}.gp:has(img){display:block;aspect-ratio:auto}.gp img{animation:fi .4s}.gi.ki .gp img{border-radius:10px 10px 0 0}
 .cp{display:flex;gap:8px;align-items:center;padding:8px 12px 10px}.cp>div{flex:1;min-width:0}.cp b{display:flex}.cp small{display:block;color:var(--mut);font-size:11.5px;overflow-wrap:anywhere}.cp .op{position:static;flex:none;background:var(--hov)}
 .card.gok{animation:gok .85s ease-out}@keyframes gok{0%{opacity:.58;box-shadow:0 0 0 0 var(--ac)}35%{opacity:1;transform:scale(1.045)}100%{box-shadow:0 0 0 26px transparent;transform:none}}
 #gb{left:var(--gx,50%);bottom:18px;transform:translateX(-50%);display:none;align-items:center;gap:8px;padding:8px 8px 8px 16px;z-index:6;white-space:nowrap;font-weight:600}#gb.on{display:flex;animation:fi .25s}#gb.hoch{bottom:78px}.gi .bb b{display:block}#gb button{border:0;border-radius:11px;padding:10px 14px;background:var(--hov);color:var(--ink);font:600 13px Manrope,sans-serif;cursor:pointer}#gb button:disabled,.ka button:disabled{opacity:.6;cursor:default}.home #gb{display:none}#gb i{font-style:normal}@media(max-width:380px){#gb i{display:none}}
@@ -269,9 +269,22 @@ body.vo #tb,body.vo.hs:not(.home) #sb,.vo #zm{display:none}
 body.hs:not(.home) #sb{gap:4px}#sb .cd{width:26px;height:26px}#sb button:not(.cd){min-width:38px;height:44px}
 }
 @media(max-height:620px){.cvs .ks{flex-wrap:nowrap;justify-content:flex-start;padding:4px 16px 8px}.cvs #orb{width:56px;height:56px;margin:0}.cvs #kp{flex:1}.cvs #kv{text-align:left;max-height:3em}}
+/* Ladeanimation: Der Stift tippt den Punkt und zieht den Bogen des Icons. --t hält sie beim Neuzeichnen im Takt. */
+.wl{overflow:visible;display:block;flex:none;--pen:#151924;--pf:#fff;fill:none;stroke-linecap:round;stroke-linejoin:round}[data-th=dark] .wl{--pen:#eef1f8;--pf:#1e2533}
+.wl .p{animation:wlp 2.6s var(--t,0s) infinite}.wl .b{stroke:#05e47a;stroke-width:28;stroke-dasharray:1 1;animation:wlb 2.6s var(--t,0s) infinite linear}.wl .d{fill:#05e47a;transform-origin:314.5px 717px;animation:wld 2.6s var(--t,0s) infinite}
+@keyframes wlp{0%,4%{transform:translate(-28px,26px);animation-timing-function:ease-out}9%{transform:translate(-18px,10px);animation-timing-function:cubic-bezier(.5,0,.3,1)}20%{transform:translate(-48px,-301px);animation-timing-function:linear}24.2%{transform:translate(6.8px,-296.8px);animation-timing-function:linear}28.4%{transform:translate(60.4px,-284.3px);animation-timing-function:linear}32.6%{transform:translate(111.4px,-263.8px);animation-timing-function:linear}36.8%{transform:translate(158.7px,-235.8px);animation-timing-function:linear}41%{transform:translate(201.2px,-200.8px);animation-timing-function:linear}45.2%{transform:translate(237.8px,-159.9px);animation-timing-function:linear}49.4%{transform:translate(267.8px,-113.8px);animation-timing-function:linear}53.6%{transform:translate(290.5px,-63.7px);animation-timing-function:linear}57.8%{transform:translate(305.2px,-10.7px);animation-timing-function:linear}62%{transform:translate(311.7px,43.9px);animation-timing-function:cubic-bezier(.4,0,.2,1)}78%,92%{transform:none;animation-timing-function:ease-in-out}100%{transform:translate(-28px,26px)}}
+@keyframes wlb{0%,19.9%{stroke-dashoffset:1;opacity:0}20%{stroke-dashoffset:1;opacity:1}62%,91%{stroke-dashoffset:0;opacity:1}98%,100%{stroke-dashoffset:0;opacity:0}}
+@keyframes wld{0%,3%{transform:scale(0)}9%{transform:scale(1.35)}14%,91%{transform:none;opacity:1}98%{transform:none;opacity:0}100%{transform:scale(0);opacity:0}}
+.wl[width="56"] .p{stroke-width:23}.wl[width="56"] .b{stroke-width:36}.wl[width="56"] .d{r:29px}.wl[width="26"] .p{stroke-width:36}.wl[width="26"] .b{stroke-width:54}.wl[width="26"] .d{r:42px}
+#ld{position:fixed;inset:0;display:none;place-content:center;justify-items:center;gap:18px;pointer-events:none;font-weight:600}#ld.on{display:grid;animation:fi .25s .2s backwards}#ld p{margin:0}.home #ld:not(.zu){display:none}
+#ld.zu{z-index:75;pointer-events:auto;animation:none;background:radial-gradient(var(--dot) 1.3px,transparent 1.4px) 0 0/24px 24px var(--bg)}#ld.zu>*{animation:fi .25s .2s backwards}
+.lz{display:flex;align-items:center;gap:18px}
+@media(prefers-color-scheme:dark){html:not([data-th]) #ld{--bg:#12161f;--dot:#2a3244;color:#e8ecf5}html:not([data-th]) .wl{--pen:#eef1f8;--pf:#1e2533}}
+@media(prefers-reduced-motion:reduce){.wl *{animation:none!important}}
 </style></head><body>
 <div id="cv"><div id="wo"><div id="w"></div><div id="gw"></div></div></div>
 <div id="home"></div>
+<div id="ld" class="on zu" role="status"><svg class="wl" viewBox="270 262 500 500" width="120" height="120" aria-hidden="true"><circle class="d" cx="314.5" cy="717" r="22.5"/><path class="b" d="M306 379A360 360 0 0 1 666 724" pathLength="1"/><g class="p" stroke="var(--pen)" stroke-width="16.5"><path d="M401.5 575.5 673.5 303.5A39.3 39.3 0 0 1 729.5 359.5L457.5 631.5 354 680Z" fill="var(--pf)"/><path d="M402 576 457 631M660 318 715 373"/><path d="M354 680 373 640 380 645 390 655 395 661Z" fill="var(--pen)" stroke-width="12"/></g></svg><p>Boards werden geladen …</p></div>
 <div class="pn" id="top"><button class="lg" data-u="-1" aria-label="Start" title="Alle Boards"></button><button class="bk" aria-label="Zurück"></button><span id="cr" style="display:flex;align-items:center"></span></div>
 <div class="pn" id="tb"></div>
 <div class="pn" id="sb"></div>
@@ -286,6 +299,9 @@ const $=s=>document.querySelector(s),cv=$('#cv'),w=$('#w'),wo=$('#wo'),gw=$('#gw
 const CL=['#ffffff','#fff1a8','#ffd3dc','#c8ecd6','#cde3ff','#e4d8ff'],DW={n:220,t:260,c:280,i:240,l:290,b:200};
 const IC={find:'M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM15.5 15.5L20 20',mv:'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM8.5 13H15M12.5 10.5L15 13l-2.5 2.5',pal:'M12 3.5s6 6.2 6 10.5a6 6 0 0 1-12 0c0-4.3 6-10.5 6-10.5z',all:'M4 4h16v16H4zM8 12l3 3 5-6',no:'M6 6l12 12M18 6L6 18',plus:'M12 5v14M5 12h14',fit:'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5',turn:'M5 8h13l-3-3M19 16H6l3 3',n:'M5 4h14v12l-4 4H5zM15 20v-4h4',t:'M4 5h5v5H4zM5 7.5l1.2 1.2L8 6.5M12 7h8M4 14h5v5H4zM12 16.5h8',c:'M4 4h6v16H4zM14 4h6v10h-6z',i:'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9h.01',l:'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1',b:'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',dup:'M8 8h11v11H8zM5 15V5h10',del:'M5 7h14M10 11v6M14 11v6M7 7l1 12h8l1-12M9 7V4h6v3',back:'M15 5l-7 7 7 7',mic:'M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3',stop:'M7 7h10v10H7z',send:'M5 12h14M13 6l6 6-6 6',laut:'M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12',leise:'M4 9v6h4l5 4V5L8 9zM17 10l4 4M21 10l-4 4',lg:'M5 6h14M5 12h9M5 18h12',sun:'M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z',moon:'M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z',set:'M4 7h10M18 7h2M4 17h2M10 17h10M14 4v6M6 14v6'};
 const ic=(n,s=20)=>`<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${IC[n]}"/></svg>`;
+// Ladeanimation. zu: deckt alles ab (App-Start, Backup), sonst liegt sie nur auf dem leeren Board
+const wl=n=>`<svg class="wl" viewBox="270 262 500 500" width="${n}" height="${n}" style="--t:-${performance.now()%2600|0}ms" aria-hidden="true">${WL}</svg>`,WL=$('#ld .wl').innerHTML;
+const ldOff=zu=>{const e=$('#ld');if(zu||!e.classList.contains('zu')){e.className='';e.innerHTML=''}},ldOn=(m,zu)=>{const e=$('#ld');if(!zu&&e.classList.contains('zu'))return;e.innerHTML=wl(zu?120:56)+`<p>${esc(m)}</p>`;e.className=zu?'on zu':'on'};
 const uid=()=>Math.random().toString(36).slice(2,9),rnd=(a,b)=>a+Math.random()*(b-a);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 // sel: gewählte Karte, sa: gewählter Pfeil, ms: Mehrfachauswahl (dann sind sel und sa leer)
@@ -500,8 +516,8 @@ addEventListener('storage',e=>{if(e.key==SKEY&&e.newValue){sj=e.newValue;try{Obj
 async function older(){try{const raw=localStorage.getItem(KEY),alt=await T_('readonly',['k'],(o,R)=>R(o('k').get('alt')));if(!raw||raw===alt)return;if(lean){toast('Änderungen aus einer alten Version der App konnten nicht übernommen werden');return}const t=parse(raw);if(!t)return;await picsOut(t);persist();merge(S,parse(alt||'')||{b:{},r:[]},t);ix=null;keep();await drained();await T_('readwrite',['k'],o=>{o('k').put(raw,'alt')});refresh()}catch(e){}}
 
 // Nur ein Tab zugleich zieht um
-const start=()=>navigator.locks?navigator.locks.request('whiteboard-start',boot).then(ready):boot().then(ready);
-async function boot(){document.body.inert=true;const slow=setTimeout(()=>toast('Boards werden geladen …'),700),raw=localStorage.getItem(KEY),old=parse(raw);let neu=0,bad=0;
+const start=()=>(navigator.locks?navigator.locks.request('whiteboard-start',boot):boot()).finally(()=>ldOff(1)).then(ready);
+async function boot(){document.body.inert=true;const raw=localStorage.getItem(KEY),old=parse(raw);let neu=0,bad=0;
  const legacy=()=>{if(old){S.b=old.b;S.r=old.r.filter(r=>S.b[r]);for(const B of Object.values(S.b)){const I=new Set;for(const q of B.i){if(I.has(q.id))q.id=uid();I.add(q.id)}B.i.forEach((q,n)=>ZO.set(q,n+1))}}else{const d=seed();S.b=d.b;S.r=d.r;neu=1;if(raw)try{localStorage.setItem(KEY+'.defekt',raw);bad=1}catch(e){}}};
  const used=localStorage.getItem('whiteboard.db');
  try{await bdb();
@@ -513,11 +529,11 @@ async function boot(){document.body.inert=true;const slow=setTimeout(()=>toast('
    legacy();await picsOut(S);const n=total();wv.clear();await write(diff(),new Set,0,raw||'');SH=new Map;wv.clear();const X=await readAll();if(X.M.reduce((a,m)=>a+m.n,0)!=n){await T_('readwrite',['k','b','t','d'],o=>{for(const s of'kbtd')o(s).clear()});throw new Error('Umzug unvollständig')}settle(X)}
   else settle(await readAll());
   localStorage.setItem('whiteboard.db','1')}
- catch(e){console.error(e);clearTimeout(slow);
+ catch(e){console.error(e);
   // Boards sind da, aber gerade nicht lesbar: nichts Altes oder Leeres anzeigen, das wie Datenverlust aussieht
   if(used){document.body.inert=false;mem=1;push=()=>{};document.body.classList.add('home');$('#home').innerHTML='<div class="hw"><h1>Boards nicht lesbar</h1><p>Der Browser gibt den Speicher gerade nicht frei. Deine Boards sind nicht gelöscht. Schließe andere Fenster des Whiteboards und lade die Seite neu.</p></div>';return 1}
   mem=1;SH=new Map;wq=[];S.b={};legacy();await picsOut(S);diff()}
- clearTimeout(slow);if(neu)try{localStorage.setItem('whiteboard.seed',snap())}catch(e){}
+ if(neu)try{localStorage.setItem('whiteboard.seed',snap())}catch(e){}
  const p=(history.state||{}).p;S.p=Array.isArray(p)&&p.every(id=>S.b[id])?p:[];
  document.body.inert=false;start.bad=bad}
 async function ready(stop){if(stop)return;await enter();if(!mem)await older();picClean();if(start.bad)toast('Die gespeicherten Boards waren beschädigt. Eine Kopie davon bleibt im Browser erhalten.');
@@ -660,9 +676,9 @@ function arrows(id){const B=cur(),g=$('#ar');if(!g||!B)return;if(GE.size||GA.len
 function crumbs(){const L=[['Start',-1],...S.p.map((id,i)=>[S.b[id].t||'Board',i])];$('#cr').innerHTML=L.map(([t,u])=>u<S.p.length-1?`<button class="cr" data-u="${u}">${esc(t)}</button>`:`<span class="cr cu" data-u="${u}"${u<0?'':' title="Anklicken zum Umbenennen"'}>${esc(t)}</span>`).join('<span class="sp">›</span>');$('.lg').innerHTML=ic('lg',17);$('.bk').innerHTML=ic('back',18);$('.bk').dataset.u=S.p.length-2;
  document.title=(S.p.length?L[L.length-1][0]+' – ':'')+'Whiteboard'}
 const replay=el=>{el.classList.remove('in');void el.offsetWidth;el.classList.add('in')};
-function enter(){unsel();document.body.classList.toggle('home',!S.p.length);crumbs();const id=cid(),B=cur();
+function enter(){unsel();document.body.classList.toggle('home',!S.p.length);crumbs();ldOff();const id=cid(),B=cur();
  // Board liegt noch in der Datenbank: erst laden, dann zeigen
- if(B&&bk(id).part&&!bk(id).on){EL=new Map;on=[];later=[];cover=ix=null;w.innerHTML='';hist();return loadB(id).then(()=>{if(cur()===B&&bk(id).on)return enter()}).catch(e=>toast('Das Board konnte nicht geladen werden. Lade die Seite neu.'))}
+ if(B&&bk(id).part&&!bk(id).on){EL=new Map;on=[];later=[];cover=ix=null;w.innerHTML='';hist();ldOn('Board öffnet …');return loadB(id).then(()=>{if(cur()!==B)return;if(bk(id).on)return enter();ldOff()}).catch(e=>{if(cur()===B)ldOff();toast('Das Board konnte nicht geladen werden. Lade die Seite neu.')})}
  if(!S.p.length){home();replay($('#home'));gDraw();vDraw()}else{fresh=new Set(cur().i.length<121?cur().i.map(q=>q.id):[]);fa='all';render();replay(wo);showHint();if(cnt(id)&&!cur().i.some(inView))part()?nearest():fit()}hist();save();if(lean)tidy()}
 // Ist beim Öffnen keine Karte im Bild, alles ins Bild holen
 const inView=q=>{const v=cur().v,x=v.x+q.x*v.z,y=v.y+q.y*v.z;return x<innerWidth-20&&x+q.w*v.z>20&&y<innerHeight-20&&y+60*v.z>20};
@@ -991,10 +1007,10 @@ document.addEventListener('visibilitychange',()=>bakTick());setInterval(bakTick,
 const impOk=()=>!S.r.length||confirm('Backup laden?\n\nEs ersetzt alle Boards auf diesem Gerät'+(sy&&!lean?' und auf deinen verbundenen Geräten':'')+'.');
 // Boards tauschen, deren Kacheln schon in der Datenbank liegen. M: Kennung -> {t,v,n,s,bb}
 async function swapIn(M,r){persist();S.b={};for(const[id,m]of M){const g=bk(id);S.b[id]={t:m.t,i:[],a:[],v:m.v};Object.assign(g,{n:m.n,s:new Map(m.s),bb:m.bb,part:1,back:1})}S.r=r;S.p=[];ix=null;lean=1;stOn(false);track();await drained();fern=1;await reread();enter();toast('Backup geladen',1)}
-async function impMany(d){toast('Backup wird geladen …');const N=new Map(Object.keys(d.b).map(id=>[id,uid()])),M=new Map;for(const id in d.b){const B=d.b[id],m={t:B.t||'',v:B.v,n:0,s:[],bb:null},by=new Map,L=[];for(const q of B.i){if(by.has(q.id))q.id=uid();if(q.k=='b')m.s.push([q.id,q.r=N.get(q.r)]);const p=[q.x,q.y,q.w,guess(q)].map(Math.round);by.set(q.id,p);m.bb=wide(m.bb,p[0],p[1],p[0]+p[2],p[1]+p[3]);L.push([++m.n,q])}
+async function impMany(d){const N=new Map(Object.keys(d.b).map(id=>[id,uid()])),M=new Map;for(const id in d.b){const B=d.b[id],m={t:B.t||'',v:B.v,n:0,s:[],bb:null},by=new Map,L=[];for(const q of B.i){if(by.has(q.id))q.id=uid();if(q.k=='b')m.s.push([q.id,q.r=N.get(q.r)]);const p=[q.x,q.y,q.w,guess(q)].map(Math.round);by.set(q.id,p);m.bb=wide(m.bb,p[0],p[1],p[0]+p[2],p[1]+p[3]);L.push([++m.n,q])}
   await bulk(N.get(id),L,B.a.filter(a=>by.has(a.a)&&by.has(a.b)).map(a=>[a,by.get(a.a),by.get(a.b)]));M.set(N.get(id),m)}await swapIn(M,d.r.map(x=>N.get(x)))}
 // Großes Backup zeilenweise lesen und jede Zeile prüfen
-async function impBig(f){if(!impOk())return;if(mem)throw 0;toast('Backup wird geladen …');const N=new Map,M=new Map,box=p=>Array.isArray(p)&&p.length==4&&p.every(okNum);let r=null,tail='',C=new Map,n=0;const seen=new Map;
+async function impBig(f){if(!impOk())return;if(mem)throw 0;const N=new Map,M=new Map,box=p=>Array.isArray(p)&&p.length==4&&p.every(okNum);let r=null,tail='',C=new Map,n=0;const seen=new Map;
  const flush=async()=>{for(const[b,x]of C)await bulk(b,x.L,x.A);C=new Map;n=0};
  const row=async t=>{if(!t)return;const x=JSON.parse(t);
   if(!r){if(x.wb!==2||!x.b||!Array.isArray(x.r))throw 0;for(const[id,B]of Object.entries(x.b)){if(!okId(id)||!B||!okTx(B.t)||!B.v||!okNum(B.v.x)||!okNum(B.v.y)||!okNum(B.v.z)||!(B.v.z>0))throw 0;const i=uid();N.set(id,i);M.set(i,{t:B.t||'',v:{x:B.v.x,y:B.v.y,z:B.v.z},n:0,s:[],bb:null})}r=x.r.filter(id=>N.has(id)).map(id=>N.get(id));return}
@@ -1017,9 +1033,10 @@ function valid(d){if(!d||!d.b||typeof d.b!='object'||!Array.isArray(d.r))return 
  // Jedes Board darf nur an einer Stelle hängen, sonst laufen Löschen und Zählen im Kreis
  const seen=new Set,go=id=>okId(id)&&!!d.b[id]&&!seen.has(id)&&!!seen.add(id)&&d.b[id].i.every(q=>q.k!='b'||go(q.r));return d.r.every(go)}
 $('#fj').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)return impFile(f,f.name)};
+const ldFor=async(m,f)=>{ldOn(m,1);try{return await f()}finally{ldOff(1)}};
 let impD=null;const impErr=x=>toast(x&&x.name=='QuotaExceededError'?'Der Speicher reicht für dieses Backup nicht':'Datei nicht lesbar');
 async function impFile(f,name){
- try{if((await f.slice(0,8).text()).startsWith('{"wb":2'))return await impBig(f);
+ try{if((await f.slice(0,8).text()).startsWith('{"wb":2'))return await ldFor('Backup wird geladen …',()=>impBig(f));
   const d=norm(JSON.parse(await f.text()));if(!valid(d))throw 0;
   if(!S.r.length)return await impAll(d);
   impD=d;const n=id=>{const B=d.b[id];return B.i.length+B.i.reduce((m,q)=>m+(q.k=='b'?n(q.r):0),0)};
@@ -1032,7 +1049,7 @@ async function impPics(d,img){
   const im=new Map(Object.entries(img||{}).filter(([,x])=>isPic(x))),neu=new Map;
   for(const q of pics(d)){const id=picId(q.s);if(!im.has(id))continue;if(!neu.has(id))neu.set(id,await picIn(im.get(id)));q.s=neu.get(id)}
   await picsOut(d)}
-async function impAll(d){await impPics(d,d.img);if(!mem&&Object.values(d.b).reduce((n,B)=>n+B.i.length,0)>FULL)return await impMany(d);
+async function impAll(d){await impPics(d,d.img);if(!mem&&Object.values(d.b).reduce((n,B)=>n+B.i.length,0)>FULL)return await ldFor('Backup wird geladen …',()=>impMany(d));
   S={b:d.b,r:d.r,s:S.s,p:[]};stOn(false);enter();toast('Backup geladen',1)}
 // Ein Board samt Unterboards mit neuen Kennungen dazunehmen
 async function impOne(d,id){const N=new Map,go=i=>{N.set(i,uid());for(const q of d.b[i].i)if(q.k=='b')go(q.r)};go(id);const X={b:{}};
@@ -1086,7 +1103,7 @@ function srDraw(L,all,W,busy){srR=L;if(srM=='mv')srR.push({neu:1});srN=0;
  $('#sl').innerHTML=(W.length?'':`<p style="padding-bottom:4px;font-size:12.5px">${srM=='mv'?chosen().length==1?'1 Karte verschieben nach':chosen().length+' Karten verschieben nach':'Boards'}</p>`)+srR.map((o,i)=>{if(o.neu)return`<div class="si" role="option" id="si${i}" data-n="${i}">${ic('plus',18)}<span><b>Neues Board${W.length?` „${esc($('#sq').value.trim())}“`:''}</b></span></div>`;
   if(o.q)o.t=nameOf(o.q);let x=W.length&&o.q&&srText(o.q).split('\n').find(l=>l!=o.t&&W.some(q=>fold(l).includes(q)))||'';if(x){const f=fold(x),at=Math.min(...W.map(q=>f.indexOf(q)).filter(i=>i>=0));if(at>50)x='… '+x.slice(at-30);x=x.slice(0,160)}
   return`<div class="si" role="option" id="si${i}" data-n="${i}">${ic(o.k,18)}<span><b>${hl(o.t.slice(0,160),W)}</b>${x?`<small>${hl(x,W)}</small>`:''}<small>${o.k=='b'?(o.p?esc(o.p)+' · ':'')+(o.n==1?'1 Element':o.n.toLocaleString('de-DE')+' Elemente'):esc(o.p)}</small></span></div>`}).join('')
-  +(busy?'<p>Suche läuft …</p>':all>60?`<p>${(all-60).toLocaleString('de-DE')} weitere Treffer. Tippe mehr, um sie einzugrenzen.</p>`:W.length&&!all?`<p>${srM=='mv'?'Kein Board mit diesem Namen.':`Nichts gefunden für „${esc($('#sq').value.trim())}“.`}</p>`:'');$('#sl').scrollTop=0;srMark()}
+  +(busy?`<p class="lz">${wl(26)}Suche läuft …</p>`:all>60?`<p>${(all-60).toLocaleString('de-DE')} weitere Treffer. Tippe mehr, um sie einzugrenzen.</p>`:W.length&&!all?`<p>${srM=='mv'?'Kein Board mit diesem Namen.':`Nichts gefunden für „${esc($('#sq').value.trim())}“.`}</p>`:'');$('#sl').scrollTop=0;srMark()}
 function srMark(){const s=$('#sl');s.querySelectorAll('.si').forEach((e,i)=>{e.classList.toggle('on',i==srN);e.setAttribute('aria-selected',i==srN)});const e=$('#si'+srN);if(e){$('#sq').setAttribute('aria-activedescendant',e.id);e.scrollIntoView({block:'nearest'})}else $('#sq').removeAttribute('aria-activedescendant')}
 function srGo(i){const o=srR[i];if(!o)return;const name=$('#sq').value.trim();srOn(false);
  if(srM=='mv'){let id=o.b;if(o.neu){id=uid();S.b[id]={t:name.slice(0,80)||'Neues Board',i:[],a:[],v:{x:300,y:200,z:1}};S.r.push(id)}moveTo(id,chosen());return}
@@ -1291,7 +1308,7 @@ const gMark=(g,st)=>{for(const s of vLog)for(const r of s.rows||[])if(r.g==g.id)
 
 const BADGE={neu:'Vorschlag',aendern:'Änderung',loeschen:'Löschen'};
 function gBody(g){const it=g.it;
- if(g.op=='loeschen')return'';if(it.k=='i')return`<div class="gp" data-st="${g.st}">${g.d?`<img src="${esc(g.d)}" alt="${esc(it.t)}">`:ic('i',34)+`<span>${g.st=='fehlt'?g.voll?'Bildersuche nicht erreichbar, tippe auf ↻':'Kein passendes Bild gefunden':'Sucht ein Bild …'}</span>`}</div><div class="cp"><div><b>${esc(it.t)}</b><small>${esc(it.l[0]?it.l[0].t:'Suche: '+g.q)}</small></div></div>`;
+ if(g.op=='loeschen')return'';if(it.k=='i')return`<div class="gp" data-st="${g.st}">${g.d?`<img src="${esc(g.d)}" alt="${esc(it.t)}">`:(g.st=='fehlt'?ic('i',34):wl(56))+`<span>${g.st=='fehlt'?g.voll?'Bildersuche nicht erreichbar, tippe auf ↻':'Kein passendes Bild gefunden':'Sucht ein Bild …'}</span>`}</div><div class="cp"><div><b>${esc(it.t)}</b><small>${esc(it.l[0]?it.l[0].t:'Suche: '+g.q)}</small></div></div>`;
  if(it.k=='l')return`<div class="lr"><div class="bg">${esc((hostOf(it.u)||'L')[0].toUpperCase())}</div><div style="flex:1;min-width:0"><b>${esc(it.t)}</b><div class="ur">${esc(it.u)}</div></div></div>`;
  if(it.k=='b')return`<div class="bt">${ic('b',32)}</div><div class="bb"><b>${esc(it.t)}</b><small>${g.pts.length?esc(g.pts.join(', ')):'Leeres Board'}</small></div>`;
  return body(it)}
@@ -1659,7 +1676,7 @@ function syForm(){if(!syCan())return'<p class="nt">Der Abgleich braucht einen ak
 <details><summary>Erstes Gerät einrichten</summary><p class="nt">1. <a href="${GHT}" target="_blank" rel="noopener">Zugang bei GitHub erstellen</a>. Das Recht „gist“ ist schon gewählt. Stell das Ablaufdatum ein und klick unten auf „Generate token“.</p><p class="nt">2. Kopiere den Zugang und füge ihn hier ein.</p>${syTok('neu')}</details>
 <details><summary>Mit Code verbinden</summary><p class="nt">Öffne auf dem anderen Gerät „Weiteres Gerät verbinden“. Scanne den QR-Code mit der Kamera oder füge den Code hier ein.</p><input type="password" autocomplete="off" id="yc" aria-label="Code vom anderen Gerät" placeholder="Code (WB1.…)"><button class="kbtn" data-y="code">Verbinden</button></details>`;
  return`${syAuth?`<p class="nt"><a href="${GHT}" target="_blank" rel="noopener">Neuen Zugang bei GitHub erstellen</a> und hier einfügen. Danach den Code auf deinen anderen Geräten neu scannen.</p>${syTok('token')}`:''}<div class="yb"><button class="kbtn" data-y="jetzt">Jetzt abgleichen</button><button class="kbtn" data-y="qr">Weiteres Gerät verbinden</button><button class="kbtn" data-y="aus">Trennen</button></div><div id="yq"></div>`}
-const syMsg=t=>{const e=$('#ys');if(e)e.textContent=t};
+const syMsg=(t,l)=>{const e=$('#ys');if(e){e.textContent=t;e.classList.toggle('lz',!!l);if(l)e.insertAdjacentHTML('afterbegin',wl(26))}};
 function syDraw(full){const e=$('#yf');if(e&&(full||e.dataset.on!=(sy?1:0)+''+syAuth)){e.innerHTML=syForm();e.dataset.on=(sy?1:0)+''+syAuth}if(sy)syMsg(syState())}
 const syBox=()=>`<h4>Geräte abgleichen</h4><p class="nt" id="ys" role="status">${sy?esc(syState()):''}</p><div id="yf" data-on="${(sy?1:0)+''+syAuth}">${syForm()}</div>`;
 $('#st').addEventListener('click',async e=>{const b=e.target.closest('[data-y]');if(!b||b.disabled)return;const y=b.dataset.y;
@@ -1668,7 +1685,7 @@ $('#st').addEventListener('click',async e=>{const b=e.target.closest('[data-y]')
  if(y=='qr'){const q=$('#yq');if(q.innerHTML){q.innerHTML='';return}const web=syLink()!=syCode();
   q.innerHTML=qr(syLink())+`<p class="nt">${web?'Scanne den Code mit der Kamera des anderen Geräts und öffne den Link.':'Du hast die Datei direkt geöffnet. Scanne den Code, kopiere den Text und füge ihn auf dem anderen Gerät unter „Mit Code verbinden“ ein.'} Behandle ihn wie ein Passwort: Wer ihn hat, kann deine Boards und deine Gists lesen und ändern.</p><button class="kbtn" data-y="kopie">Code kopieren</button>`;q.scrollIntoView({block:'nearest'});return}
  if(y=='kopie'){try{await navigator.clipboard.writeText(syCode());toast('Code kopiert')}catch(x){toast('Kopieren wurde vom Browser blockiert')}return}
- b.disabled=true;syMsg('Verbinde …');
+ b.disabled=true;syMsg('Verbinde …',1);
  try{if(y=='neu'||y=='token'){const t=$('#yt').value.trim();if(!/^[\w-]{20,}$/.test(t))throw new Error('Füge den Zugang von GitHub ein.');if(y=='neu')await syNew(t);else{sy.token=t;syCfg();await sync()}}
   else if(y=='code')await syJoin($('#yc').value);syDraw(1);if(!sy)syMsg('')}
  catch(x){syMsg(x.message)}b.disabled=false});
