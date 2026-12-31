@@ -1,6 +1,6 @@
 // Macht das Whiteboard offline nutzbar. Zuerst wird immer die neueste Version aus dem Netz geholt,
 // die gespeicherte Kopie kommt nur zum Zug, wenn das Netz fehlt oder länger als 4 Sekunden braucht.
-const C='whiteboard-1',FILES=['./','manifest.webmanifest','icon-192.png','icon-512.png'];
+const C='whiteboard-1',FILES=['./','manifest.webmanifest','icon-192.png','icon-512.png','icon-maske-512.png','icon-apple-180.png'];
 addEventListener('install',e=>{skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))))});
 addEventListener('activate',e=>e.waitUntil(caches.keys().then(l=>Promise.all(l.filter(k=>k.startsWith('whiteboard-')&&k!=C).map(k=>caches.delete(k)))).then(()=>clients.claim())));
 addEventListener('fetch',e=>{const q=e.request,u=new URL(q.url),base=new URL('./',location);

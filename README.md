@@ -2,7 +2,7 @@
 
 **Early Access.** You can use it already, but I am still building it. Things may change or break, so export a backup of your boards now and then.
 
-A free canvas for notes, to-do lists, images, links and arrows. An optional AI voice assistant turns spoken ideas into short cards and diagrams. Everything lives in one HTML file, with nothing to install.
+A free canvas for notes, to-do lists, images, links and arrows. An optional AI assistant talks with you about your ideas and suggests cards, images and diagrams. Everything lives in one HTML file, with nothing to install.
 
 ![A board with notes, lists and arrows](screenshot.png)
 
@@ -16,9 +16,15 @@ The search button (`Ctrl+F`) finds text in all boards. To select several cards, 
 
 Host the files on a web address with `https`, for example with GitHub Pages, and open it in Chrome on your phone. Then choose "Add to Home screen". The app starts without the browser bar, works offline and loads the newest version whenever you are online. `sw.js`, `manifest.webmanifest` and the icons are only needed for this.
 
-## AI voice assistant (optional)
+## AI assistant (optional)
 
-Tap the microphone and talk about your idea. After each pause, the assistant adds short cards to the board and connects them. The voice tab shows which board and which cards it is working on. Each step can be undone with one click.
+Say or type an idea, or just a rough vision like "I want to open a small café". The assistant suggests notes, to-do lists, columns, photos, links and sub-boards, and connects them.
+
+Nothing is added right away. Suggestions lie on the board as faded cards with a dashed frame, and changes to your own cards are only marked. Accept (✓) or discard (✕) them one by one or all at once, in the assistant or on the board. You can also say "übernehmen" or "verwerfen". Accepting is one step that you can undo. Open suggestions are not part of your boards, so they never reach sync or backups.
+
+Tap "Gespräch" to talk with the assistant. It answers out loud, then listens again by itself. Tap the orb to interrupt it. You can pick a voice in the settings.
+
+Photos come from Wikimedia Commons. An accepted photo keeps its author, license and a link to the source. Check the license before you publish a board. You can turn photos off in the settings.
 
 It works with Claude, ChatGPT or Gemini using your own API key, or with a local model through LM Studio or Ollama. Speech recognition is built into Chrome, Edge and Safari. In other browsers you can type instead.
 
@@ -59,15 +65,17 @@ The app does contact other services in these cases:
 
 - When you turn on sync, your encrypted boards and images go to your own GitHub account.
 - When you use the AI assistant, what you say, the recent conversation, the names of your boards and the content of the affected board go to the provider you picked.
+- When the assistant suggests a photo, its search words go to Wikimedia Commons, and the photo is loaded from there.
+- Some browser voices send the text to be spoken to the maker of the browser.
 - Speech recognition is done by your browser. Chrome sends the audio to Google for this.
-- When you add a link, its address goes to microlink.io for the preview, and its domain goes to Google for the icon. YouTube links load their preview image from YouTube.
+- When you add a link or accept a suggested one, its address goes to microlink.io for the preview, and its domain goes to Google for the icon. YouTube links load their preview image from YouTube.
 
 ## Kurz auf Deutsch
 
-Eine freie Fläche für Notizen, Pfeile und Ideen, auf Wunsch mit KI-Sprachassistent. `index.html` herunterladen, im Browser öffnen, loslegen. Das Whiteboard ist noch im Early Access, ich baue weiter daran.
+Eine freie Fläche für Notizen, Pfeile und Ideen, auf Wunsch mit KI-Assistent, der Vorschläge macht und mit dir spricht. `index.html` herunterladen, im Browser öffnen, loslegen. Das Whiteboard ist noch im Early Access, ich baue weiter daran.
 
 ## Copyright
 
 © 2026 Zero. There is no open source licence yet. You are welcome to use the app and read the code. Please ask before you publish a changed version.
 
-The app is not affiliated with GitHub, Google, OpenAI, Anthropic, LM Studio or Ollama. The embedded Manrope font is by the Manrope Project Authors and is under the [SIL Open Font License](https://openfontlicense.org).
+The app is not affiliated with GitHub, Google, OpenAI, Anthropic, Wikimedia, LM Studio or Ollama. The embedded Manrope font is by the Manrope Project Authors and is under the [SIL Open Font License](https://openfontlicense.org).
