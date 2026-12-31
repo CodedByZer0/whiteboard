@@ -1291,7 +1291,7 @@ const gMark=(g,st)=>{for(const s of vLog)for(const r of s.rows||[])if(r.g==g.id)
 
 const BADGE={neu:'Vorschlag',aendern:'Änderung',loeschen:'Löschen'};
 function gBody(g){const it=g.it;
- if(g.op=='loeschen')return'';if(it.k=='i')return`<div class="gp" data-st="${g.st}">${g.d?`<img src="${esc(g.d)}" alt="${esc(it.t)}">`:ic('i',34)+`<span>${g.st=='fehlt'?'Kein passendes Bild gefunden':'Sucht ein Bild …'}</span>`}</div><div class="cp"><div><b>${esc(it.t)}</b><small>${esc(it.l[0]?it.l[0].t:'Suche: '+g.q)}</small></div></div>`;
+ if(g.op=='loeschen')return'';if(it.k=='i')return`<div class="gp" data-st="${g.st}">${g.d?`<img src="${esc(g.d)}" alt="${esc(it.t)}">`:ic('i',34)+`<span>${g.st=='fehlt'?g.voll?'Bildersuche nicht erreichbar, tippe auf ↻':'Kein passendes Bild gefunden':'Sucht ein Bild …'}</span>`}</div><div class="cp"><div><b>${esc(it.t)}</b><small>${esc(it.l[0]?it.l[0].t:'Suche: '+g.q)}</small></div></div>`;
  if(it.k=='l')return`<div class="lr"><div class="bg">${esc((hostOf(it.u)||'L')[0].toUpperCase())}</div><div style="flex:1;min-width:0"><b>${esc(it.t)}</b><div class="ur">${esc(it.u)}</div></div></div>`;
  if(it.k=='b')return`<div class="bt">${ic('b',32)}</div><div class="bb"><b>${esc(it.t)}</b><small>${g.pts.length?esc(g.pts.join(', ')):'Leeres Board'}</small></div>`;
  return body(it)}
@@ -1349,17 +1349,19 @@ function kiPlan(p,c,sid){const nb=p.board=='neu'||!c.bid;let bid=c.bid;const ref
  return{rows,links,bid}}
 
 // Bilder: freie Fotos von Wikimedia Commons. Geladen und verkleinert wird vor dem Übernehmen, gespeichert erst danach.
+// Suchen laufen nacheinander. Ist Wikimedia überlastet (auch als Netzwerkfehler sichtbar), kommt nach kurzer Pause ein neuer Versuch.
+let gWeb=Promise.resolve();
+const picApi=o=>gWeb=gWeb.catch(()=>{}).then(async()=>{for(let i=0;;i++){try{const r=await fetch('https://commons.wikimedia.org/w/api.php?'+new URLSearchParams(o),{signal:AbortSignal.timeout(12000)});if(!r.ok)throw 0;const j=await r.json();if(j.error)throw 0;return j}catch(e){if(i>2)throw new Error('voll');await new Promise(r=>setTimeout(r,[1500,5000,9000][i]))}}});
 async function picFind(q){const W=q.replace(/[^\p{L}\p{N}\s-]/gu,' ').split(/\s+/).filter(Boolean).slice(0,6),strip=h=>(new DOMParser().parseFromString(h||'','text/html').body.textContent||'').replace(/\s+/g,' ').trim().slice(0,80);
  // Findet sich zu allen Wörtern nichts, mit weniger Wörtern suchen
- for(let n=W.length,i=0;n&&i<3;n--,i++){const r=await fetch('https://commons.wikimedia.org/w/api.php?'+new URLSearchParams({action:'query',format:'json',formatversion:'2',origin:'*',generator:'search',gsrsearch:W.slice(0,n).join(' ')+' filetype:bitmap',gsrnamespace:'6',gsrlimit:'15',prop:'imageinfo',iiprop:'url|mime|size|extmetadata',iiextmetadatafilter:'Artist|LicenseShortName',iiurlwidth:'960'}),{signal:AbortSignal.timeout(12000)});
-  if(!r.ok)throw new Error('Bildersuche: Fehler '+r.status);const L=((await r.json()).query||{}).pages||[];
+ for(let n=W.length,i=0;n&&i<3;n--,i++){const j=await picApi({action:'query',format:'json',formatversion:'2',origin:'*',generator:'search',gsrsearch:W.slice(0,n).join(' ')+' filetype:bitmap',gsrnamespace:'6',gsrlimit:'15',prop:'imageinfo',iiprop:'url|mime|size|extmetadata',iiextmetadatafilter:'Artist|LicenseShortName',iiurlwidth:'960'}),L=(j.query||{}).pages||[];
   const O=L.sort((a,b)=>a.index-b.index).map(p=>(p.imageinfo||[])[0]).filter(x=>x&&/^image\/(jpeg|png|webp)$/.test(x.mime)&&x.width>=400&&/^https:/.test(x.thumburl)&&/^https:/.test(x.descriptionurl)).map(x=>{const m=x.extmetadata||{};return{s:x.thumburl,u:x.descriptionurl,r:x.width/x.height,by:[strip(m.Artist&&m.Artist.value),strip(m.LicenseShortName&&m.LicenseShortName.value)].filter(Boolean).join(', ')||'Wikimedia Commons'}});
   // Querformat zuerst, sonst bleibt die Reihenfolge der Suche
   const good=x=>x.r>=1.1&&x.r<=2.2;if(O.length)return[...O.filter(good),...O.filter(x=>!good(x))]}
  return[]}
-function gPic(g,step=0){const my=g.job=(g.job||0)+1,ok=()=>g.job==my&&GV.includes(g);g.st='laedt';delete g.d;gOne(g);
+function gPic(g,step=0){const my=g.job=(g.job||0)+1,ok=()=>g.job==my&&GV.includes(g);g.st='laedt';g.voll=0;delete g.d;gOne(g);
  return g.wait=(async()=>{try{if(!g.alt)g.alt=await picFind(g.q);g.n=(g.n||0)+step;
-  for(let i=0;i<4&&g.alt.length&&ok();i++){const at=g.n%g.alt.length,a=g.alt[at];try{const r=await fetch(a.s,{signal:AbortSignal.timeout(15000)});if(!r.ok)throw 0;const im=await createImageBitmap(await r.blob()),d=shrink(im,1);if(!ok())return;g.d=d;g.n=at;g.st='da';g.it.u=a.u;g.it.l=[{t:a.by,d:0}];break}catch(e){g.alt.splice(at,1)}}}catch(e){}
+  for(let i=0;i<4&&g.alt.length&&ok();i++){const at=g.n%g.alt.length,a=g.alt[at];try{const r=await fetch(a.s,{signal:AbortSignal.timeout(15000)});if(!r.ok)throw 0;const im=await createImageBitmap(await r.blob()),d=shrink(im,1);if(!ok())return;g.d=d;g.n=at;g.st='da';g.it.u=a.u;g.it.l=[{t:a.by,d:0}];break}catch(e){g.alt.splice(at,1)}}}catch(e){g.voll=1}
   if(!ok())return;if(!g.d){g.st='fehlt';g.alt=null}gOne(g);gKeep()})()}
 // Einen Vorschlag neu zeichnen
 function gOne(g){const e=GE.get(g.id);if(e){e.querySelector('.gi').innerHTML=gBody(g);gMove()}}
