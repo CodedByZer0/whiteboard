@@ -139,6 +139,8 @@ body.hs:not(.home) #sb{display:flex;animation:fi .15s}.mv #sb{opacity:0;pointer-
 #st{position:fixed;inset:0;display:none;place-items:center;background:#0b0f1a66;backdrop-filter:blur(3px);z-index:60}
 #st.on{display:grid;animation:fi .2s}@keyframes fi{from{opacity:0}}
 .md{width:min(460px,92vw);max-height:86vh;overflow:auto;background:var(--card);color:var(--ink);border-radius:18px;padding:20px 22px 22px;box-shadow:0 30px 80px #0006;animation:pop .4s var(--sp)}
+.bkh{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:-8px 0 22px;padding:10px 10px 10px 16px;border-radius:14px;background:var(--card);box-shadow:var(--sh)}.bkh span{flex:1 1 220px;line-height:1.4}.bkh .kbtn{margin:0}
+.br{display:flex;flex-wrap:wrap;gap:8px}.br .kbtn{margin:0}#bv{max-height:220px;overflow:auto;margin-top:8px}.md .mi{justify-content:space-between;width:100%}.md .mi span{overflow-wrap:anywhere;text-align:left}.md .mi small{flex:none;color:var(--mut)}#bb .sg+.nt,#bb .kbtn+.nt{margin-top:8px}
 .mh{display:flex;justify-content:space-between;align-items:center;font-size:17px}
 .mh button{border:0;background:var(--hov);color:var(--ic);width:30px;height:30px;border-radius:9px;cursor:pointer}
 .md h4{margin:20px 0 8px;font-size:13px;color:var(--mut);font-weight:600}
@@ -480,7 +482,7 @@ async function boot(){document.body.inert=true;const slow=setTimeout(()=>toast('
  const p=(history.state||{}).p;S.p=Array.isArray(p)&&p.every(id=>S.b[id])?p:[];
  document.body.inert=false;start.bad=bad}
 async function ready(stop){if(stop)return;await enter();if(!mem)await older();picClean();if(start.bad)toast('Die gespeicherten Boards waren beschädigt. Eine Kopie davon bleibt im Browser erhalten.');
- await syStart();await syHash()}
+ if(!mem&&!localStorage.getItem(BKEY))bakSet({});setTimeout(bakTick,4000);await syStart();await syHash()}
 // Neu zeichnen; während Ziehen oder Tippen erst danach
 let stale=0,drag=null;
 const editing=()=>document.activeElement&&document.activeElement.isContentEditable;
@@ -533,9 +535,9 @@ const unsel=()=>{sel=sa=null;ms.clear()};
 function unDo(){clearTimeout(st);stopZoom();track();const E=U.pop();if(!E){toast('Nichts zum Rückgängigmachen');return}redoStep(E,1);R.push(E);toast('Rückgängig')}
 function reDo(){clearTimeout(st);stopZoom();track();const E=R.pop();if(!E){toast('Nichts zum Wiederherstellen');return}redoStep(E,0);U.push(E);toast('Wiederhergestellt')}
 const saveSoon=()=>{clearTimeout(st);st=setTimeout(save,300)};
-// undo: Knopf „Rückgängig“ gleich in der Meldung, bis der nächste Schritt passiert
-function toast(m,undo){const t=$('#ts');t.textContent=m;if(undo){const b=document.createElement('button');b.textContent='Rückgängig';b.onclick=()=>{t.classList.remove('on');unDo()};t.append(b)}
- t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),undo?6000:Math.max(2600,m.length*55))}
+// undo: Knopf „Rückgängig“ gleich in der Meldung, bis der nächste Schritt passiert, oder [Text, Funktion] für einen eigenen Knopf
+function toast(m,undo){const t=$('#ts');t.textContent=m;if(undo){const b=document.createElement('button');const[l,f]=undo===1?['Rückgängig',unDo]:undo;b.textContent=l;b.onclick=()=>{t.classList.remove('on');f()};t.append(b)}
+ t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),undo?undo===1?6000:12000:Math.max(2600,m.length*55))}
 function view(){const v=cur().v;barPos();w.style.transform=`translate(${v.x}px,${v.y}px) scale(${v.z})`;cv.style.backgroundPosition=`${v.x}px ${v.y}px`;cv.style.backgroundSize=`${24*v.z}px ${24*v.z}px`;$('#zp').textContent=Math.round(v.z*100)+'%';show()}
 const pct=it=>it.l.length?Math.round(100*it.l.filter(q=>q.d).length/it.l.length):0;
 // Übersicht: Unter 40 % Zoom ist normaler Text unlesbar und bremst. Große Boards zeigen dann nur Farbe, Bild und groß den Titel.
@@ -826,8 +828,8 @@ const some=(L,n=400)=>{if(L.length<=n)return L;const o=[];for(let i=0;i<n;i++)o.
 function home(){const T=(id,i)=>{const g=bk(id),B=g.part?{t:S.b[id].t,i:(pv(id),g.pv||[]).map(([x,y,w,c])=>({x,y,w,c}))}:S.b[id],n=cnt(id);let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;B.i.forEach(q=>{x0=Math.min(x0,q.x);y0=Math.min(y0,q.y);x1=Math.max(x1,q.x+q.w);y1=Math.max(y1,q.y+150)});
   const W=Math.max(x1-x0,700),H=Math.max(y1-y0,300),pv_=B.i.length?`<svg viewBox="${(x0+x1-W)/2} ${(y0+y1-H)/2} ${W} ${H}">${some(B.i).map(q=>`<rect x="${q.x}" y="${q.y}" width="${q.w}" height="150" rx="14" style="fill:${cc(q.c)}"/>`).join('')}</svg>`:'';
   return`<div class="ht" data-id="${id}" tabindex="0" role="link" aria-label="${esc(B.t||'Board')}" style="--d:${Math.min(i*50,400)}ms"><div class="pv"><div>${pv_}</div></div><div class="hb"><div data-e="t" data-p="Board">${esc(B.t)}</div><small>${n.toLocaleString('de-DE')} ${n==1?'Element':'Elemente'}</small></div><div class="hr"><button data-h="ed" title="Umbenennen" aria-label="Umbenennen">✎</button><button data-h="rm" title="Löschen" aria-label="Löschen">${ic('del',15)}</button></div></div>`};
- $('#home').innerHTML=`<div class="hw"><h1>Deine Boards</h1><p>Wähle ein Board oder starte ein neues.</p><div class="hg">${S.r.map(T).join('')}<button class="ht hnew" data-h="new" style="--d:${Math.min(S.r.length*50,400)}ms"><b>+</b>Neues Board</button></div></div>`}
-$('#home').onclick=e=>{if(e.target.isContentEditable)return;const b=e.target.closest('[data-h]'),t=e.target.closest('.ht'),h=b&&b.dataset.h;
+ $('#home').innerHTML=`<div class="hw"><h1>Deine Boards</h1><p>Wähle ein Board oder starte ein neues.</p>${bakBar()}<div class="hg">${S.r.map(T).join('')}<button class="ht hnew" data-h="new" style="--d:${Math.min(S.r.length*50,400)}ms"><b>+</b>Neues Board</button></div></div>`}
+$('#home').onclick=e=>{if(e.target.isContentEditable)return;if(e.target.closest('.bkh'))return bakClick(e);const b=e.target.closest('[data-h]'),t=e.target.closest('.ht'),h=b&&b.dataset.h;
  if(h=='new'){const id=uid();S.b[id]={t:'Neues Board',i:[],a:[],v:{x:300,y:200,z:1}};S.r.push(id);S.p=[id];enter();return}
  if(!t)return;const id=t.dataset.id;
  if(h=='ed')edit(t.querySelector('[data-e]'));
@@ -869,17 +871,76 @@ function settings(){const s=S.s,seg=(k,l)=>`<button data-th="${k}" class="${s.th
 <label class="tl"><input type="checkbox" class="ck" data-k="tips"${s.tips<TIPS?' checked':''}>Bedienungstipps beim Start</label>
 ${syBox()}
 ${kiForm()}
-<h4>Daten</h4><div class="sg"><button data-d="ex">Sichern (Export)</button><button data-d="im">Laden (Import)</button></div>
+${bakBox()}
 ${matchMedia('(hover:hover)').matches?`<details><summary>Tastenkürzel</summary><dl class="kb1">${KEYS.map(([k,t])=>`<dt>${k}</dt><dd>${t}</dd>`).join('')}</dl></details>`:''}</div>`;
  stOn(true)}
-const saveAs=(parts,ext)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(parts,{type:'application/json'}));const t=new Date;a.download=`whiteboard-backup-${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,0)}-${String(t.getDate()).padStart(2,0)}.${ext}`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);toast('Backup heruntergeladen')};
-async function exp(){persist();if(!lean){const img={};let n=0;for(const q of pics(S)){const id=picId(q.s),d=id&&!img[id]&&await picData(id);if(d){img[id]=d;n+=d.length;if(n>2e8)break}}if(n<=2e8)return saveAs([J({b:S.b,r:S.r,s:S.s,img})],'json')}
- if(mem)return toast('Dieses Backup ist zu groß');
- // Großes Backup: eine Zeile je Kachel und Bild, damit nie alles zugleich im Speicher stehen muss
- toast('Großes Backup wird erstellt …');try{await drained();const P=[];let z=[],n=0;const put=(t,f)=>{if(t){z.push(t,'\n');n+=t.length}if(n>8e6||f&&n){P.push(new Blob(z));z=[];n=0}};
-  put(J({wb:2,r:S.r,b:Object.fromEntries(Object.entries(S.b).map(([id,B])=>[id,{t:B.t,v:B.v}]))}));
-  for(const b in S.b)for(let k=null;;){const[K,L]=await T_('readonly',['t'],(o,R)=>{const g=k?IDBKeyRange.bound(k,[b,[]],true):range(b);return Promise.all([R(o('t').getAllKeys(g,200)),R(o('t').getAll(g,200))])});if(!K.length)break;k=K[K.length-1];for(const d of L)put(`{"t":${J(b)},${d.slice(1)}`)}
-  for(const id of await usedPics()){const d=await picData(id);if(d)put(J({p:id,d}))}put('',1);saveAs(P,'jsonl')}catch(e){toast('Das Backup konnte nicht erstellt werden')}}
+const day=(t=new Date)=>`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,0)}-${String(t.getDate()).padStart(2,0)}`;
+const saveAs=(parts,ext)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(parts,{type:'application/json'}));a.download=`whiteboard-backup-${day()}.${ext}`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);toast('Backup heruntergeladen')};
+// Liefert Inhalt, Endung und den Zählerstand der Datenbank, zu dem das Backup gehört. max: ab so vielen Zeichen Bilddaten zeilenweise
+async function makeBak(max){persist();if(!lean){const img={},has=new Set;let n=0;for(;;){const L=[...new Set(pics(S).map(q=>picId(q.s)))].filter(id=>id&&!has.has(id));if(n>max)break;
+   if(!L.length){persist();if(!mem)await drained();if(pics(S).some(q=>picId(q.s)&&!has.has(picId(q.s))))continue;return{rev,ext:'json',parts:[J({b:S.b,r:S.r,s:S.s,img})]}}
+   for(const id of L){has.add(id);const d=await picData(id);if(d){img[id]=d;n+=d.length;if(n>max)break}}}}
+ if(mem)throw new RangeError('zu groß');
+ // Großes Backup: eine Zeile je Kachel und Bild, damit nie alles zugleich im Speicher stehen muss. Alles aus einem Lesevorgang, damit währenddessen verschobene Karten weder fehlen noch doppelt sind.
+ await drained();const P=[];let z=[],n=0,v=0;const put=(t,f)=>{if(t){z.push(t,'\n');n+=t.length}if(n>8e6||f&&n){P.push(new Blob(z));z=[];n=0}};
+ await T_('readonly',['k','b','t'],async(o,R)=>{const[K,M,r]=await Promise.all([R(o('b').getAllKeys()),R(o('b').getAll()),R(o('k').get('r'))]);v=await R(o('k').get('rev'));
+  put(J({wb:2,r:(r||[]).filter(id=>K.includes(id)),b:Object.fromEntries(K.map((id,i)=>[id,{t:M[i].t,v:M[i].v}]))}));
+  for(const b of K)for(let k=null;;){const g=k?IDBKeyRange.bound(k,[b,[]],true):range(b),[Q,L]=await Promise.all([R(o('t').getAllKeys(g,200)),R(o('t').getAll(g,200))]);if(!Q.length)break;k=Q[Q.length-1];for(const d of L)put(`{"t":${J(b)},${d.slice(1)}`)}});
+ for(const id of await usedPics()){const d=await picData(id);if(d)put(J({p:id,d}))}put('',1);return{rev:v,ext:'jsonl',parts:P}}
+async function exp(){if(lean)toast('Großes Backup wird erstellt …');try{const x=await makeBak(2e8);saveAs(x.parts,x.ext);if(!bakGet().dir)bakSet({last:Date.now(),rev:x.rev,snooze:0,err:''});bakDraw()}
+ catch(e){toast(e instanceof RangeError?'Dieses Backup ist zu groß':'Das Backup konnte nicht erstellt werden')}}
+
+// ===== Automatische Backups =====
+// Mit gewähltem Ordner (Chrome, Edge) schreibt die App dort höchstens einmal am Tag eine Datei, sofern sich etwas geändert hat. Sonst erinnert sie nur.
+// Stand je Gerät: id = Teil des Dateinamens, dir = Name des Ordners, last/rev = letztes Backup, rem = Tage zwischen Erinnerungen, err = weg | darf | fehler
+const BKEY='whiteboard.bak',FOLD='showDirectoryPicker'in window;
+const bakGet=()=>{let x=null;try{x=JSON.parse(localStorage.getItem(BKEY))}catch(e){}return{rem:7,first:Date.now(),...(x&&typeof x=='object'?x:{})}};
+const bakSet=o=>{try{localStorage.setItem(BKEY,J({...bakGet(),...o}))}catch(e){}};
+const bakDir=()=>T_('readonly',['k'],(o,R)=>R(o('k').get('dir')));
+const bakNew=x=>!mem&&!!rev&&rev!=(x.rev??1);
+// Was gerade ansteht: 'auto' = in den Ordner sichern, 'rem' = erinnern
+function bakDue(x=bakGet()){if(!bakNew(x))return'';if(x.dir)return x.last&&day(new Date(x.last))==day()?'':'auto';return x.rem&&Date.now()-(x.last||x.first)>=x.rem*864e5&&Date.now()>(x.snooze||0)?'rem':''}
+const ago=t=>{const d=new Date(t),h=d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});return day(d)==day()?'heute, '+h:day(d)==day(new Date(Date.now()-864e5))?'gestern, '+h:d.toLocaleDateString('de-DE',{day:'numeric',month:'long',year:'numeric'})};
+const AUTO=/^whiteboard-auto-(\w{1,32})-(\d{4}-\d\d-\d\d)\.jsonl?$/;
+// Behalten: die letzten 10 Sicherungstage und dazu aus jedem der letzten 12 Monate die neueste
+function bakOld(N){const D=[...new Set(N.map(n=>n.match(AUTO)[2]))].sort().reverse(),keep=new Set(D.slice(0,10)),M=new Set;for(const d of D){const m=d.slice(0,7);if(!M.has(m)&&M.size<12){M.add(m);keep.add(d)}}return N.filter(n=>!keep.has(n.match(AUTO)[2]))}
+let bakRun=null;
+function bakWrite(){return bakRun||=(async()=>{const one=f=>navigator.locks?navigator.locks.request('whiteboard-bak',{ifAvailable:true},l=>l&&f()):f();
+  try{return await one(async()=>{const h=await bakDir();if(!h)return false;if(await h.queryPermission({mode:'readwrite'})!='granted'){bakSet({err:'darf'});return false}
+    const x=await makeBak(2e7),id=bakGet().id,name=`whiteboard-auto-${id}-${day()}.${x.ext}`,blob=new Blob(x.parts),f=await h.getFileHandle(name,{create:true}),o=await f.createWritable();
+    try{await o.write(blob);await o.close()}catch(e){try{await o.abort()}catch(y){}throw e}
+    if((await f.getFile()).size!=blob.size)throw new Error('unvollständig');
+    bakSet({last:Date.now(),rev:x.rev,err:''});
+    // Erst nach dem gelungenen Backup aufräumen, und nur eigene Dateien
+    try{const N=[];for await(const n of h.keys()){const m=n.match(AUTO);if(m&&m[1]==id)N.push(n)}for(const n of bakOld(N))await h.removeEntry(n);const alt=name.endsWith('l')?name.slice(0,-1):name+'l';if(N.includes(alt))await h.removeEntry(alt)}catch(e){}
+    return true})}
+  catch(e){console.warn(e);bakSet({err:e.name=='NotFoundError'?'weg':e.name=='NotAllowedError'?'darf':'fehler'});return false}
+  finally{bakRun=null;bakDraw()}})()}
+let bakTold=0;
+async function bakTick(){if(document.hidden||mem)return;const d=bakDue();if(d=='auto')await bakWrite();bakDraw();const x=bakGet();if(S.p.length&&!bakTold&&!editing()&&(d=='rem'||d&&x.err)){bakTold=1;toast(bakMsg(x),[bakBtn(x),bakGo])}}
+const bakMsg=x=>x.dir?({darf:`Für das tägliche Backup in „${x.dir}“ braucht der Browser wieder deine Erlaubnis.`,weg:`Der Backup-Ordner „${x.dir}“ ist nicht mehr da.`}[x.err]||`Das Backup in „${x.dir}“ hat nicht geklappt. Prüfe, ob dort noch Platz ist.`):x.last?`Dein letztes Backup ist vom ${new Date(x.last).toLocaleDateString('de-DE',{day:'numeric',month:'long'})}.`:'Von deinen Boards gibt es noch kein Backup.';
+const bakBtn=x=>x.dir?({darf:'Erlauben',weg:'Ordner wählen'}[x.err]||'Noch einmal'):'Jetzt sichern';
+// Knopf in Hinweis und Einstellungen: erledigt, was gerade fehlt. Muss direkt aus einem Klick kommen, sonst fragt der Browser nicht.
+async function bakGo(){const x=bakGet();if(!x.dir)return exp();if(x.err=='weg')return bakPick();try{const h=await bakDir();if(!h)return bakPick();if(await h.requestPermission({mode:'readwrite'})!='granted'){bakSet({err:'darf'});return bakDraw()}}catch(e){return}if(await bakWrite())toast('Backup gesichert')}
+async function bakPick(){if(mem)return toast('Hier nicht möglich, weil der Browser den Speicher sperrt');let h;try{h=await showDirectoryPicker({id:'whiteboard',mode:'readwrite',startIn:'documents'})}catch(e){if(e.name!='AbortError')toast('Dieser Ordner geht nicht. Wähle bitte einen anderen.');return}
+ try{await T_('readwrite',['k'],o=>{o('k').put(h,'dir')})}catch(e){return toast('Der Ordner konnte nicht gemerkt werden')}bakSet({dir:h.name,id:bakGet().id||uid(),err:''});if(await bakWrite())toast(`Backup gesichert in „${h.name}“`)}
+async function bakOff(){try{await T_('readwrite',['k'],o=>{o('k').delete('dir')})}catch(e){}bakSet({dir:'',err:''});bakDraw()}
+// Hinweis auf der Startseite
+function bakBar(){const x=bakGet(),d=bakDue(x);return d=='rem'||d&&x.err?`<div class="bkh" role="status"><span>${esc(bakMsg(x))}</span><button class="kbtn" data-b="go">${bakBtn(x)}</button>${x.dir?'':'<button class="kbtn" data-b="spaeter">Später</button>'}</div>`:''}
+function bakBox(){const x=bakGet(),neu=bakNew(x);return`<div id="bb"><h4>Backup</h4><p class="nt">${x.err&&x.dir?esc(bakMsg(x)):(x.last?`Letztes Backup: ${ago(x.last)}${neu?'':'. Seitdem hat sich nichts geändert'}.`:'Noch kein Backup auf diesem Gerät.')+(x.dir?` Die App sichert täglich in „${esc(x.dir)}“, solange sie offen ist.`:'')}</p>
+${x.dir?`<div class="br"><button class="kbtn" data-b="go">${x.err?bakBtn(x):'Jetzt sichern'}</button><button class="kbtn" data-b="alt">Frühere Stände</button><button class="kbtn" data-b="pick">Anderer Ordner</button><button class="kbtn" data-b="off">Ausschalten</button></div><div id="bv"></div>`
+ :`${FOLD?'<button class="kbtn" data-b="pick">Täglich in einen Ordner sichern</button>':''}<p class="nt">Ans Sichern erinnern</p><div class="sg">${[[0,'Nie'],[1,'Täglich'],[7,'Wöchentlich']].map(([n,l])=>`<button data-rem="${n}" class="${x.rem==n?'on':''}" aria-pressed="${x.rem==n}">${l}</button>`).join('')}</div>`}
+<div class="sg" style="margin-top:8px"><button data-d="ex">Datei herunterladen</button><button data-d="im">Backup laden</button></div></div>`}
+function bakDraw(){const b=$('#bb');if(b&&isOn('#st')){const f=b.contains(document.activeElement)&&document.activeElement.dataset;b.outerHTML=bakBox();if(f)($(f.rem?`#bb [data-rem="${f.rem}"]`:f.b?`#bb [data-b="${f.b}"]`:'#bb button')||$('#bb button')).focus({preventScroll:true})}
+ const h=$('#home .hw');if(h&&!S.p.length){const o=h.querySelector('.bkh'),n=bakBar();if(o)o.remove();if(n)h.querySelector('p').insertAdjacentHTML('afterend',n)}}
+async function bakList(){const v=$('#bv');if(!v)return;const L=[];try{const h=await bakDir();if(!h||await h.requestPermission({mode:'readwrite'})!='granted')return;for await(const[n,f]of h.entries())if(f.kind=='file'&&AUTO.test(n)){const g=await f.getFile();L.push([n,g.lastModified,g.size,f])}}catch(e){return toast('Der Ordner ist gerade nicht lesbar')}
+ L.sort((a,b)=>b[1]-a[1]);v._L=L;v.innerHTML=L.length?L.map(([,t,n],i)=>`<button class="mi" data-v="${i}"><span>${ago(t)}</span><small>${n<1e6?Math.max(1,Math.round(n/1e3))+' KB':(n/1e6).toLocaleString('de-DE',{maximumFractionDigits:1})+' MB'}</small></button>`).join(''):'<p class="nt">In diesem Ordner liegen noch keine Backups.</p>'}
+const bakClick=e=>{const b=e.target.closest('[data-b]'),k=b&&b.dataset.b,m=e.target.closest('[data-rem]'),v=e.target.closest('[data-v]');
+ if(k=='go')bakGo();else if(k=='pick')bakPick();else if(k=='off')bakOff();else if(k=='alt')bakList();else if(k=='spaeter'){bakSet({snooze:Date.now()+864e5});bakDraw()}
+ else if(m){bakSet({rem:+m.dataset.rem,snooze:0});bakDraw()}
+ else if(v){const x=$('#bv')._L[v.dataset.v];x[3].getFile().then(f=>impFile(f,'Stand: '+ago(x[1])),()=>toast('Diese Datei ist nicht mehr da'))}};
+document.addEventListener('visibilitychange',()=>bakTick());setInterval(bakTick,6e5);
+
 const impOk=()=>!S.r.length||confirm('Backup laden?\n\nEs ersetzt alle Boards auf diesem Gerät'+(sy&&!lean?' und auf deinen verbundenen Geräten':'')+'.');
 // Boards tauschen, deren Kacheln schon in der Datenbank liegen. M: Kennung -> {t,v,n,s,bb}
 async function swapIn(M,r){persist();S.b={};for(const[id,m]of M){const g=bk(id);S.b[id]={t:m.t,i:[],a:[],v:m.v};Object.assign(g,{n:m.n,s:new Map(m.s),bb:m.bb,part:1,back:1})}S.r=r;S.p=[];ix=null;lean=1;stOn(false);track();await drained();fern=1;await reread();enter();toast('Backup geladen',1)}
@@ -897,7 +958,9 @@ async function impBig(f){if(!impOk())return;if(mem)throw 0;toast('Backup wird ge
  const rd=f.stream().pipeThrough(new TextDecoderStream()).getReader();let buf=[];for(;;){const{value,done}=await rd.read();if(done)break;if(!value.includes('\n')){buf.push(value);continue}const L=(buf.join('')+value).split('\n');buf=[L.pop()];for(const t of L)await row(t)}await row(buf.join(''));if(!r)throw 0;await flush();await swapIn(M,r)}
 $('#st').onclick=e=>{const t=e.target;if(t.id=='st'||t.closest('[data-x]'))stOn(false);
  const b=t.closest('[data-th]');if(b){S.s.theme=b.dataset.th;applyTheme();save();$('#st').querySelectorAll('[data-th]').forEach(x=>x.classList.toggle('on',x==b))}
- const d=t.closest('[data-d]');if(d){const q=d.dataset.d;q=='ex'?exp():$('#fj').click()}};
+ const d=t.closest('[data-d]');if(d){const q=d.dataset.d;q=='ex'?exp():$('#fj').click()}
+ const i=t.closest('[data-i1]');if(i&&impD){const x=impD,id=i.dataset.i1;impD=null;(id?impOne(x,id):impAll(x)).catch(impErr)}
+ bakClick(e)};
 $('#st').onchange=e=>{const t=e.target,k=t.dataset.k;if(k=='tips'){S.s.tips=t.checked?0:TIPS;hnShown=0;if(!t.checked)hideHint()}else if(k){S.s[k]=t.checked?1:0;applyTheme()}save()};
 // Prüft Daten aus Backups und vom Geräte-Abgleich, bevor sie ins Whiteboard kommen
 const okId=v=>typeof v=='string'&&/^\w{1,32}$/.test(v)&&!(v in{}),okNum=v=>typeof v=='number'&&isFinite(v),okHex=v=>typeof v=='string'&&/^#[0-9a-f]{6}$/i.test(v),okTx=v=>v==null||typeof v=='string';
@@ -906,16 +969,28 @@ function valid(d){if(!d||!d.b||typeof d.b!='object'||!Array.isArray(d.r))return 
  if(!Object.entries(d.b).every(([id,B])=>okId(id)&&B&&okTx(B.t)&&Array.isArray(B.i)&&Array.isArray(B.a)&&B.v&&okNum(B.v.x)&&okNum(B.v.y)&&okNum(B.v.z)&&B.v.z>0&&B.i.every(okItem)&&B.a.every(a=>a&&okId(a.id)&&okId(a.a)&&okId(a.b))))return false;
  // Jedes Board darf nur an einer Stelle hängen, sonst laufen Löschen und Zählen im Kreis
  const seen=new Set,go=id=>okId(id)&&!!d.b[id]&&!seen.has(id)&&!!seen.add(id)&&d.b[id].i.every(q=>q.k!='b'||go(q.r));return d.r.every(go)}
-$('#fj').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+$('#fj').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)return impFile(f,f.name)};
+let impD=null;const impErr=x=>toast(x&&x.name=='QuotaExceededError'?'Der Speicher reicht für dieses Backup nicht':'Datei nicht lesbar');
+async function impFile(f,name){
  try{if((await f.slice(0,8).text()).startsWith('{"wb":2'))return await impBig(f);
   const d=norm(JSON.parse(await f.text()));if(!valid(d))throw 0;
-  if(!impOk())return;
+  if(!S.r.length)return await impAll(d);
+  impD=d;const n=id=>{const B=d.b[id];return B.i.length+B.i.reduce((m,q)=>m+(q.k=='b'?n(q.r):0),0)};
+  $('#st').innerHTML=`<div class="md" role="dialog" aria-modal="true" aria-label="Backup laden"><div class="mh"><b>Backup laden</b><button data-x aria-label="Schließen">✕</button></div><p class="nt" style="margin-top:8px">${esc(name)}</p>
+<h4>Einzelnes Board zurückholen</h4><p class="nt">Es kommt als Kopie dazu, deine jetzigen Boards bleiben.</p><div>${d.r.map(id=>`<button class="mi" data-i1="${id}"><span>${esc(d.b[id].t||'Board')}</span><small>${n(id).toLocaleString('de-DE')} ${n(id)==1?'Element':'Elemente'}</small></button>`).join('')}</div>
+<h4>Alles ersetzen</h4><p class="nt">Ersetzt alle Boards auf diesem Gerät${sy&&!lean?' und auf deinen verbundenen Geräten':''}.</p><button class="kbtn" data-i1="">Alle Boards ersetzen</button></div>`;stOn(true)}
+ catch(x){impErr(x)}}
+async function impPics(d,img){
   // Bilder aus dem Backup zurück in die Karten, dann mit neuer Kennung ablegen
-  const im=new Map(Object.entries(d.img||{}).filter(([,x])=>isPic(x))),neu=new Map;
+  const im=new Map(Object.entries(img||{}).filter(([,x])=>isPic(x))),neu=new Map;
   for(const q of pics(d)){const id=picId(q.s);if(!im.has(id))continue;if(!neu.has(id))neu.set(id,await picIn(im.get(id)));q.s=neu.get(id)}
-  await picsOut(d);if(!mem&&Object.values(d.b).reduce((n,B)=>n+B.i.length,0)>FULL)return await impMany(d);
+  await picsOut(d)}
+async function impAll(d){await impPics(d,d.img);if(!mem&&Object.values(d.b).reduce((n,B)=>n+B.i.length,0)>FULL)return await impMany(d);
   S={b:d.b,r:d.r,s:S.s,p:[]};stOn(false);enter();toast('Backup geladen',1)}
- catch(x){toast(x&&x.name=='QuotaExceededError'?'Der Speicher reicht für dieses Backup nicht':'Datei nicht lesbar')}};
+// Ein Board samt Unterboards mit neuen Kennungen dazunehmen
+async function impOne(d,id){const N=new Map,go=i=>{N.set(i,uid());for(const q of d.b[i].i)if(q.k=='b')go(q.r)};go(id);const X={b:{}};
+ for(const[i,j]of N){const B=structuredClone(d.b[i]),M=new Map;for(const q of B.i){const k=uid();M.set(q.id,k);q.id=k;if(q.k=='b')q.r=N.get(q.r)}B.a=B.a.filter(a=>M.has(a.a)&&M.has(a.b)).map(a=>({...a,id:uid(),a:M.get(a.a),b:M.get(a.b)}));X.b[j]=B}
+ await impPics(X,d.img);Object.assign(S.b,X.b);S.r.push(N.get(id));S.p=[];stOn(false);save();enter();toast(`„${d.b[id].t||'Board'}“ ist zurück`,1)}
 addEventListener('keydown',e=>{if(e.key=='Escape'){hideCm();stOn(false)}});
 const ytId=u=>{const m=String(u).match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/))([\w-]{11})/);return m&&m[1]};
 const hostOf=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){return''}};

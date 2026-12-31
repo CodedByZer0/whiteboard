@@ -43,9 +43,17 @@ Above 20,000 cards a few things work differently:
 
 To test your own device, open `stresstest.html` on your web address. It uses made-up cards and never touches your boards.
 
+## Automatic backups
+
+In Chrome and Edge, open the settings and choose "Täglich in einen Ordner sichern". The app then writes one backup file a day into that folder, as long as it is open and something has changed. It keeps the last 10 backup days plus the newest backup of each of the last 12 months, and it never deletes other files. The browser may ask for permission again from time to time.
+
+Other browsers can't write to a folder. There the app reminds you once a week, and one click downloads the backup. You can change or turn off the reminder.
+
+When you load a backup, you can bring back a single board as a copy or replace everything. Backups in the large `.jsonl` format can only replace everything.
+
 ## Your data
 
-Boards and images are stored in your browser (IndexedDB). Clearing the browser's site data deletes them, so export a backup now and then. If you used an older version, its boards are moved over on the first start and the old copy stays untouched in `localStorage`. There is no server of mine behind it. Exported backups include your images. API keys are stored in the same browser and are never part of a backup.
+Boards and images are stored in your browser (IndexedDB). Clearing the browser's site data deletes them, so keep backups. If you used an older version, its boards are moved over on the first start and the old copy stays untouched in `localStorage`. There is no server of mine behind it. Exported backups include your images. API keys are stored in the same browser and are never part of a backup.
 
 The app does contact other services in these cases:
 
