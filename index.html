@@ -1024,7 +1024,8 @@ let stBack=null;function modal(id,on,foc){const s=$(id);if(isOn(id)==on)return;s
 const stOn=on=>modal('#st',on,'#st [data-x]'),srOn=on=>{modal('#sr',on,'#sq');if(!on){srJob++;srQ++;srL=[]}};
 // Vollbild: Neu installierte Apps starten schon so (Manifest). Bis Chrome eine ältere Installation erneuert, und im Browser, schaltet die App selbst um.
 // Das erlaubt der Browser nur nach einem Antippen. Genutzt werden nur Stellen, die selbst keine Freigabe brauchen wie Dateiauswahl oder Mikrofon.
-const vbNativ=matchMedia('(display-mode:fullscreen)').matches,vbGeht=()=>!vbNativ&&document.fullscreenEnabled&&matchMedia('(hover:none)').matches,vbWill=()=>!!(S.s.voll??matchMedia('(display-mode:standalone)').matches);
+// Beides nur beim Start lesen: Im Vollbild meldet der Browser danach selbst „fullscreen“. Manche Handys geben sich als Gerät mit Maus aus, deshalb zählt auch der Name.
+const vbNativ=matchMedia('(display-mode:fullscreen)').matches,vbApp=matchMedia('(display-mode:standalone)').matches,vbGeht=()=>!vbNativ&&document.fullscreenEnabled&&(matchMedia('(hover:none)').matches||/Android/.test(navigator.userAgent)),vbWill=()=>!!(S.s.voll??vbApp);
 function vbSetz(){if(!vbGeht())return;const an=!!document.fullscreenElement;if(vbWill()&&!an)document.documentElement.requestFullscreen({navigationUI:'hide'}).catch(()=>{});else if(!vbWill()&&an)document.exitFullscreen().catch(()=>{})}
 addEventListener('click',e=>{if(vbWill()&&!editing()&&e.target.closest('#cv,#top,.ht[data-id]')&&!e.target.closest('input,a,[contenteditable=true]'))setTimeout(vbSetz)});
 const KEYS=[['Doppelklick','neue Notiz'],['Strg + F','alle Boards durchsuchen'],['Umschalt + Klick','mehrere Karten auswählen'],['Umschalt + Ziehen','Rahmen um Karten aufziehen'],['Strg + A','alle Karten auswählen'],['Strg + V','Text, Link oder Bild einfügen'],['Eingabe','gewählte Karte bearbeiten'],['Pfeiltasten','Auswahl oder Board schieben, mit Umschalt schneller'],['Strg + D','duplizieren'],['Entf','löschen'],['Strg + Z / Y','rückgängig / wiederherstellen'],['Strg + Mausrad','zoomen'],['Strg + 0','100 %'],['F','alles anzeigen'],['Mittlere Maustaste','Board überall verschieben'],['Esc','abwählen, dann zurück']];
@@ -1040,7 +1041,7 @@ ${vbGeht()?`<label class="tl"><input type="checkbox" class="ck" data-k="voll"${v
 ${syBox()}
 ${kiForm()}
 ${bakBox()}
-${web?`<h4>App-Version</h4><p class="nt" id="us" role="status">${upd?'Eine neue Version ist bereit.':'Die App sucht beim Öffnen selbst nach Updates.'}</p><button class="kbtn" data-up>${upd?'Jetzt aktualisieren':'Nach Updates suchen'}</button>`:''}
+${web?`<h4>App-Version</h4><p class="nt" id="us" role="status">${upd?'Eine neue Version ist bereit.':'Die App sucht beim Öffnen selbst nach Updates.'}</p><p class="nt">Diese Version ist vom ${new Date(document.lastModified).toLocaleString('de-DE',{dateStyle:'medium',timeStyle:'short'})}.</p><button class="kbtn" data-up>${upd?'Jetzt aktualisieren':'Nach Updates suchen'}</button>`:''}
 ${matchMedia('(hover:hover)').matches?`<details><summary>Tastenkürzel</summary><dl class="kb1">${KEYS.map(([k,t])=>`<dt>${k}</dt><dd>${t}</dd>`).join('')}</dl></details>`:''}</div>`;
  stOn(true)}
 const day=(t=new Date)=>`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,0)}-${String(t.getDate()).padStart(2,0)}`;
@@ -1293,12 +1294,21 @@ async function kiFetch(url,o,n,ev){let r;try{r=await fetch(url,o)}catch(e){if(e.
   try{for(;;){const{done,value}=await R.read();if(done)break;b+=D.decode(value,{stream:true});const L=b.split(/\r?\n/);b=L.pop();L.forEach(line)}line(b)}catch(e){R.cancel().catch(()=>{});if(e.name=='AbortError'||e.own)throw e;throw new Error('Die Verbindung zu '+n+' ist abgerissen. Versuch es nochmal.')}return null}
  let j=null;try{j=await r.json()}catch(e){if(e.name=='AbortError')throw e}
  if(r.ok&&j)return j;
- const m=j&&(j.error&&(j.error.message||j.error)||j.message||j.detail),s=r.status,e=new Error(n+': '+(s==401||s==403?'Schlüssel ungültig oder ohne Zugriff.':s==404?'Modell nicht gefunden. Wähle in den Einstellungen eines aus der Liste.':s==402?'Kein Guthaben.':s==429?'Limit erreicht oder kein Guthaben.':s>=500?'Der Dienst ist gerade gestört.':'Fehler '+s+'.')+(typeof m=='string'?' ('+m.slice(0,200)+')':''));e.status=s;throw e}
+ const m=j&&(j.error&&(j.error.message||j.error)||j.message||j.detail),s=r.status,e=new Error(n+': '+(s==401||s==403?'Schlüssel ungültig oder ohne Zugriff.':s==404?'Modell nicht gefunden. Wähle in den Einstellungen eines aus der Liste.':s==402?'Kein Guthaben.':s==429?'Limit erreicht oder kein Guthaben.':s==503||s==529?'Gerade überlastet. Versuch es in ein paar Minuten nochmal oder wähle ein anderes Modell.':s>=500?'Der Dienst ist gerade gestört.':'Fehler '+s+'.')+(typeof m=='string'&&s!=503&&s!=529?' ('+m.slice(0,200)+')':''));e.status=s;throw e}
 const anth=k=>({'Content-Type':'application/json','x-api-key':k,'anthropic-version':'2026-10-21','anthropic-dangerous-direct-browser-access':'true'});
 const CUT='Die Antwort war unvollständig. Versuch es nochmal oder erzähl in kleineren Schritten.',NOPE='Die KI hat die Antwort abgelehnt.';
 // Fragt die gewählte KI und gibt deren JSON als Text zurück. on bekommt den bisherigen Text, während die Antwort noch läuft.
-const kiF=new Map;
-async function kiAsk(user,signal,on=()=>{}){const p=ki.p,n=PROV[p].n,model=kiModel(p),key=kc(p).key,post=(url,headers,body,ev)=>kiFetch(url,{method:'POST',headers,body:J(body),signal},n,ev);let end='',no=0;const T=[],add=(i,x)=>{T[i]=(T[i]||'')+x;on(T[i])},
+const kiF=new Map,kiAus=new Map,GEM2=['gemini-3.6-flash','gemini-3.5-flash-lite'],gName=m=>m.replace(/-(?=\D)/g,' ').replace(/^gemini-/,'gemini ').replace(/\b[a-z]/g,x=>x.toUpperCase());let kiT=null,kiMod='';
+// Langes Nachdenken bringt bei kurzen Karten wenig, kostet aber oft viele Sekunden. Kennt ein Modell die Angabe nicht, geht es ohne weiter.
+function kiFlott(p,m){if(p=='gemini')return{thinkingConfig:/2\.5/.test(m)?{thinkingBudget:/pro/.test(m)?128:0}:{thinkingLevel:'low'}};
+ // GPT-5.1, 5.2 und 5.4 denken von sich aus nicht nach
+ if(p=='gpt')return/^(gpt-[5-9]|o\d)/.test(m)&&!/^gpt-5\.[124]|chat|pro/.test(m)?{reasoning_effort:'low'}:null;
+ return p=='openrouter'?{reasoning:{effort:'low'}}:p=='deepseek'?{thinking:{type:'disabled'}}:p=='xai'||p=='groq'&&/gpt-oss/.test(m)?{reasoning_effort:'low'}:null}
+async function kiAsk(user,signal,on=()=>{}){const t0=performance.now();let t1=0,x;const los=()=>kiAsk1(user,signal,t=>{t1=t1||performance.now();on(t)});kiMod=kiModel(ki.p);
+ // Kurze Störung: einmal von selbst wiederholen. Gemini wechselt stattdessen das Modell.
+ try{x=await los()}catch(e){if(!(e.status>=500)||t1||ki.p=='gemini')throw e;await new Promise(r=>setTimeout(r,1000));if(signal.aborted)throw new DOMException('','AbortError');x=await los()}
+ const t2=performance.now();kiT={p:ki.p,m:kiMod,a:(t1||t2)-t0,b:t2-t0};return x}
+async function kiAsk1(user,signal,on){const p=ki.p,n=PROV[p].n,model=kiModel(p),key=kc(p).key,post=(url,headers,body,ev)=>kiFetch(url,{method:'POST',headers,body:J(body),signal},n,ev);let end='',no=0;const T=[],add=(i,x)=>{T[i]=(T[i]||'')+x;on(T[i])},
   last=()=>{const L=T.filter(Boolean),z=L.pop()||'';try{JSON.parse(z);return z}catch(e){return L.join('')+z}};
  if(p=='claude'){const old=/haiku-4|sonnet-4-5|opus-4-[15]/.test(model),fb=/^claude-(opus-5|sonnet-5-[56]|fable-5)/.test(model);
   const j=await post('https://api.anthropic.com/v1/messages',{...anth(key),...(fb?{'anthropic-beta':'server-side-fallback-2026-07-01'}:{})},
@@ -1308,9 +1318,17 @@ async function kiAsk(user,signal,on=()=>{}){const p=ki.p,n=PROV[p].n,model=kiMod
   if(j.stop_reason=='refusal')throw new Error(NOPE);if(j.stop_reason!='end_turn')throw new Error(CUT);
   return j.content.filter(b=>b.type=='text').pop()?.text}
  const plain=KISYS+'\n\nAntworte nur mit JSON nach diesem Schema:\n'+J(SCHEMA);
- if(p=='gemini'){const j=await post('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':streamGenerateContent?alt=sse',{'Content-Type':'application/json','x-goog-api-key':key},
-   {systemInstruction:{parts:[{text:plain}]},contents:[{role:'user',parts:[{text:user}]}],generationConfig:{responseMimeType:'application/json'}},
+ if(p=='gemini'){const los=(m,x,sig)=>kiFetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(m)+':streamGenerateContent?alt=sse',{method:'POST',signal:sig,headers:{'Content-Type':'application/json','x-goog-api-key':key},
+   body:J({systemInstruction:{parts:[{text:plain}]},contents:[{role:'user',parts:[{text:user}]}],generationConfig:{responseMimeType:'application/json',...x}})},n,
    e=>{const c=e.candidates&&e.candidates[0];if(!c){if(e.promptFeedback)no=1;return}for(const x of c.content&&c.content.parts||[])if(!x.thought&&x.text)add(0,x.text);if(c.finishReason)end=c.finishReason});
+  // Überlastet, Limit erreicht oder nach 8 Sekunden noch kein Wort: Das nächste Modell übernimmt, und das erste hat 5 Minuten Pause
+  const L=[...new Set([model,...GEM2])],da=L.filter(m=>!(kiAus.get(m)>Date.now())),M=da.length?da:L;let j,err;
+  for(let i=0;i<M.length;i++){const m=M[i],id='gemini '+m,c=new AbortController,ab=()=>c.abort(),spaet=i<M.length-1&&!/pro/.test(m)?setTimeout(()=>{if(!T.length){c.spaet=1;c.abort()}},8000):0;signal.addEventListener('abort',ab);if(signal.aborted)ab();
+   try{if(kiF.has(id))j=await los(m,null,c.signal);else try{j=await los(m,kiFlott(p,m),c.signal)}catch(e){if(e.status!=400)throw e;j=await los(m,null,c.signal);kiF.set(id,1)}kiMod=m;err=null;break}
+   catch(e){if(signal.aborted||T.length)throw e;err=err||(c.spaet?new Error('Gemini antwortet gerade nicht. Versuch es gleich nochmal.'):e);const voll=c.spaet||e.status==429||e.status>=500;if(voll)kiAus.set(m,Date.now()+3e5);else if(!i||e.status!=404)throw err;
+    if(M[i+1]&&!i)toast(`${gName(m)} ist gerade überlastet. Jetzt versucht es ${gName(M[i+1])}.`)}
+   finally{clearTimeout(spaet);signal.removeEventListener('abort',ab)}}
+  if(err)throw err;
   if(!j){if(no||!T.length)throw new Error(NOPE);if(end!='STOP')throw new Error(CUT);return last()}
   const c=j.candidates&&j.candidates[0];if(!c||!c.content)throw new Error(NOPE);if(c.finishReason&&c.finishReason!='STOP')throw new Error(CUT);
   return(c.content.parts||[]).filter(x=>!x.thought).map(x=>x.text||'').join('')}
@@ -1319,8 +1337,8 @@ async function kiAsk(user,signal,on=()=>{}){const p=ki.p,n=PROV[p].n,model=kiMod
  const body={model:model||undefined,stream:true,messages:[{role:'system',content:gpt?KISYS:plain},{role:'user',content:user}]};
  const ev=e=>{const c=e.choices&&e.choices[0];if(!c)return;if(c.delta&&c.delta.refusal)no=1;const x=c.delta&&txt(c.delta.content);if(x)add(0,x);if(c.finish_reason)end=c.finish_reason};
  // Nicht jedes Modell kann Schema oder JSON-Modus. Lehnt der Dienst ab, geht es eine Stufe einfacher weiter, und die Stufe bleibt gemerkt.
- const F=[{response_format:{type:'json_schema',json_schema:{name:'plan',strict:true,schema:SCHEMA}}},{response_format:{type:'json_object'}},{}],id=url+' '+model;let j;
- for(let i=kiF.get(id)??(PROV[p].f||0);;i++)try{j=await post(url,h,{...body,...F[i]},ev);kiF.set(id,i);break}catch(e){if(gpt||i>1||!(e.status==400||e.status==422||e.status==404&&p=='openrouter'))throw e}
+ const X=kiFlott(p,model),F=[{response_format:{type:'json_schema',json_schema:{name:'plan',strict:true,schema:SCHEMA}}},{response_format:{type:'json_object'}},{}].slice(PROV[p].f||0,gpt?1:3),V=[...(X?[{...F[0],...X}]:[]),...F],id=url+' '+model;let j;
+ for(let i=kiF.get(id)||0;;i++)try{j=await post(url,h,{...body,...V[i]},ev);kiF.set(id,i);break}catch(e){if(i>=V.length-1||!(e.status==400||e.status==422||e.status==404&&p=='openrouter'))throw e}
  if(!j){if(no)throw new Error(NOPE);if(/length/.test(end)||!T.length)throw new Error(CUT);return last()}
  const c=j.choices&&j.choices[0];if(!c||c.message.refusal)throw new Error(NOPE);if(/length/.test(c.finish_reason))throw new Error(CUT);return txt(c.message.content)}
 // Prüft den Zugang kostenlos über die Modellliste
@@ -1339,12 +1357,13 @@ const kiTiles=()=>Object.entries(PROV).map(([k,v])=>`<button class="kpt" role="r
 const kiM={}; // Modelllisten nach dem Testen, bis die App geschlossen wird
 const KIT={local:()=>`<ol><li>LM Studio am PC öffnen, ein Modell laden und unter „Developer“ den Server starten.</li><li>In den Server-Einstellungen „Enable CORS“ einschalten, fürs Handy auch „Serve on Local Network“.</li><li>Hier die Adresse eintragen, die LM Studio anzeigt, zum Beispiel 192.168.0.5:1234. Am PC selbst kann das Feld leer bleiben.</li></ol>`,
  ollama:()=>`<ol><li>Am PC die Umgebungsvariable <code>OLLAMA_ORIGINS</code> auf <code>${esc(location.origin)}</code> setzen, fürs Handy auch <code>OLLAMA_HOST</code> auf <code>0.0.0.0</code>.</li><li>Ollama neu starten und ein Modell laden, falls noch keins da ist.</li><li>Hier die Adresse des PCs eintragen, zum Beispiel 192.168.0.5:11434. Am PC selbst kann das Feld leer bleiben.</li></ol>`};
+const sek=x=>(x/1000).toFixed(1).replace('.',',');
 function kiFields(){const p=ki.p,P=PROV[p],c=kc(p),M=kiM[p];return(P.pc?`<input data-kp="url" inputmode="url" autocapitalize="off" spellcheck="false" aria-label="Adresse" placeholder="${P.d||'https://…/v1'}" value="${esc(c.url||'')}">`:'')
  +`<input type="password" autocomplete="off" data-kp="key" aria-label="API-Schlüssel" placeholder="API-Schlüssel${P.pc?' (nur falls nötig)':''}" value="${esc(c.key||'')}">`
  +(P.k?`<p class="nt kln"><a href="${P.k}" target="_blank" rel="noopener noreferrer">Schlüssel für ${P.n} erstellen</a></p>`:p=='eigen'?'<p class="nt kln">Für jeden Dienst mit OpenAI-Schnittstelle, der Zugriffe aus dem Browser erlaubt.</p>':`<details><summary>So verbindest du ${P.n}</summary><div class="nt">${KIT[p]()}<p>Handy und PC müssen im selben WLAN sein. Fragt der Browser nach dem lokalen Netzwerk, tippe auf „Zulassen“. Stell im Programm mindestens 8.000 Tokens Kontext ein, sonst vergisst das Modell die Anweisungen. Gib die Adresse nur in deinem eigenen WLAN frei.</p></div></details>`)
  +`<input data-kp="model" autocapitalize="off" spellcheck="false" aria-label="Modell" placeholder="Modell (leer = ${P.m||(p=='local'?'geladenes Modell':'nach dem Testen wählen')})" value="${esc(c.model||'')}">`
  +(M&&M.length?`<select data-kp="pick" aria-label="Modell aus der Liste wählen"><option value="">${P.m||p=='local'?'Standard':'Modell wählen'}</option>${M.map(x=>`<option${x==c.model?' selected':''}>${esc(x)}</option>`).join('')}</select>`:'')
- +`<button class="kbtn" data-kt>Verbindung testen</button><p class="nt" id="kr" role="status"></p>`}
+ +`<button class="kbtn" data-kt>Verbindung testen</button><p class="nt" id="kr" role="status">${kiT&&kiT.p==p?`Letzte Antwort von ${esc(kiT.m||P.n)}: nach ${sek(kiT.a)} Sekunden begonnen, nach ${sek(kiT.b)} fertig.`:''}</p>`}
 $('#st').addEventListener('input',e=>{const o=e.target.dataset.ks;if(o){ki[o]=o=='bild'?+e.target.checked:o=='tempo'?+e.target.value:e.target.value;kiSave();return}const f=e.target.dataset.kp;if(!f)return;const v=e.target.value.trim();ki[ki.p]={...kc(ki.p),[f=='pick'?'model':f]:v};if(f=='pick')$('#kf [data-kp=model]').value=v;else if(f=='model'){const s=$('#kf [data-kp=pick]');if(s)s.value=v}else{const b=$('[data-kpp='+ki.p+'] small');if(f==(PROV[ki.p].pc?'url':'key'))b.textContent=v?'Eingerichtet ✓':PROV[ki.p].v}kiSave();vDraw()});
 $('#st').addEventListener('click',async e=>{if(e.target.closest('[data-kv]')){hush();utter('Hallo, so klinge ich im Gespräch.');return}const a=e.target.closest('[data-kpp]');if(a){ki.p=a.dataset.kpp;for(const x of $('#st').querySelectorAll('[data-kpp]'))x.setAttribute('aria-checked',x==a);$('#kf').innerHTML=kiFields();kiSave();vDraw();return}
  const b=e.target.closest('[data-kt]');if(!b)return;const p=ki.p,say=t=>{if(ki.p==p&&$('#kr'))$('#kr').textContent=t};say('Teste …');
@@ -1607,7 +1626,7 @@ async function vRun(){if(vBusy||!vQ.length)return;const step={sid:uid(),text:vQ.
 
 // --- Mikrofon: Spracherkennung des Browsers, nach einer Sprechpause geht der Text an die KI
 // conv: Gespräch. Die KI antwortet immer laut, danach hört das Mikrofon von selbst wieder zu, und die Sprechpause ist kürzer.
-const SR=window.SpeechRecognition||window.webkitSpeechRecognition,PAUSE=()=>conv?1300:1800,QUIET=120000;
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition,PAUSE=()=>conv?900:1200,QUIET=120000;
 let rec=null,listen=0,talk=0,conv=0,quietT,fin='',used=0,interim='',carry='',pauseT,fails=0,recT=0;
 const pending=()=>(carry+' '+fin.slice(used)).trim();
 // Nach 2 Minuten ohne Sprache geht das Mikrofon von selbst aus
@@ -1682,6 +1701,7 @@ function vHtml(s,i){const b=s.bid&&S.b[s.bid],neu=i==vLog.length-1,busy=vBusy&&n
   +(s.snap&&s.snap===U[U.length-1]&&!busy?'<button class="kbtn" data-v="undo">Übernahme rückgängig</button>':'')
   +(s.frage&&!busy?neu?`<div class="kfr"><p>${esc(s.frage.t)}</p>${s.frage.a.length?`<div>${s.frage.a.map(t=>`<button data-i>${esc(t)}</button>`).join('')}</div>`:''}</div>`:`<p class="kr">${esc(s.frage.t)}</p>`:'')}
 // Nur den laufenden Schritt neu schreiben, während die Antwort eintrifft
+let koU=1;ko.addEventListener('scroll',()=>{koU=ko.scrollHeight-ko.scrollTop-ko.clientHeight<40});new ResizeObserver(()=>{if(koU&&vLog.length)ko.scrollTop=1e6}).observe(ko);
 function vStep(s){const e=ko.querySelector('.kc2[data-n]:last-child'),u=ko.scrollHeight-ko.scrollTop-ko.clientHeight<40;if(e&&vLog[+e.dataset.n]===s){e.innerHTML=vHtml(s,+e.dataset.n);if(u)ko.scrollTop=1e6}vState()}
 function vDraw(){if(!pan.classList.contains('on'))return;const bid=vBusy?vLog[vLog.length-1].bid||target():target(),B=bid&&S.b[bid],da=kiReady();
  const lb=pan.querySelector('[data-v=laut]');lb.innerHTML=ic(ki.laut?'laut':'leise',18);lb.title=ki.laut?'Antworten vorlesen: an':'Antworten vorlesen: aus';lb.setAttribute('aria-pressed',!!ki.laut);lb.setAttribute('aria-label',lb.title);pan.querySelector('[data-v=set]').title='KI einrichten ('+PROV[ki.p].n+(kiModel(ki.p)?', '+kiModel(ki.p):'')+')';
@@ -1701,21 +1721,21 @@ function bFeed(c,p,fertig){if(!p||!Array.isArray(p.karten)||!pan.classList.conta
  const L=p.karten.filter(Boolean).slice(0,30).map(q=>{const a=AKT[q.aktion]!==undefined?q.aktion:'neu',k=q.k||TYP[q.typ]||'n',alt=a=='neu'?'':nm(q.ref);return{ref:T(q.ref),a,k,c:q.c>=0?q.c:Math.max(-1,COLS.indexOf(q.farbe)),z:[T(q.titel)||(a=='loeschen'?alt:''),...(a=='loeschen'||k=='i'||k=='l'||!Array.isArray(q.punkte)?[]:q.punkte.map(x=>T(x).replace(/^\[[x ]\]\s*/i,'')))]}});
  if(!L.length)return;if(!bz){bStop();const we=document.createElement('div');we.className='kwe';we.innerHTML='<svg></svg><div class="stf weit">'+STIFT+'</div>';kst.querySelector('.ksw').append(we);kst.classList.add('live');bz={we,sv:we.firstChild,stf:we.lastChild,K:[],i:-1,t:0,warte:0,rest:0};bz.raf=requestAnimationFrame(bTick);if(ruhig())bz.stf.hidden=true}
  bz.L=L;if(fertig)bz.fertig=1}
-function bEnd(refs,bid){if(!bz)return;bz.fertig=1;bz.refs=refs;bz.bid=bid;bz.bis=performance.now()+6000}
+function bEnd(refs,bid){if(!bz)return;bz.fertig=1;bz.refs=refs;bz.bid=bid;bz.bis=performance.now()+2500}
 function bStop(){if(!bz&&!kst.classList.contains('live'))return;if(bz){cancelAnimationFrame(bz.raf);clearTimeout(bz.to)}bz=null;kst.classList.remove('live');$('#kse').textContent='';kst.querySelectorAll('.kwe').forEach(e=>{e.style.opacity=0;setTimeout(()=>e.remove(),350)})}
 // Ausschnitt so legen, dass die Karte mittig steht; bei hohen Karten zählt die Zeile am Stift
 function bCam(c){const f=kst.querySelector('.ksw'),W=f.clientWidth,H=f.clientHeight,h=c.el.offsetHeight,s=Math.min(1.1,Math.max(.72,(H-26)/Math.max(h,110))),y=h*s>H-20?Math.max(h*s-H/2-24,H/2-10)/s:h/2,T=`translate(${(W/2-(c.x+KB/2)*s).toFixed(1)}px,${(H/2-(c.y+y)*s).toFixed(1)}px) scale(${s.toFixed(3)})`;if(T!=bz.T)bz.we.style.transform=bz.T=T;c.s=s}
 function bNeu(i){const q=bz.L[i],x=i*(KB+62),y=[0,24,-14,12][i%4],el=document.createElement('div'),v=bz.K[i-1];el.className=`kka neu jetzt k${q.k} ${q.a}`;el.style.cssText=`--c:${cc(q.c>=0?q.c:DC[q.k])};transform:translate(${x}px,${y}px)`;
  el.innerHTML=`<small>${ic(q.k,13)}<span></span></small><b></b>${q.k=='i'?`<div class="foto">${wl(56)}</div>`:''}`;el.querySelector('span').textContent=AKT[q.a]+{n:'Notiz',t:'Aufgaben',c:'Spalte',i:'Bild',l:'Link',b:'Unterboard'}[q.k];bz.we.insertBefore(el,bz.stf);
  if(v){v.el.classList.remove('jetzt');const a=v.x+KB,b=v.y+26,m=(a+x)/2;bz.sv.insertAdjacentHTML('beforeend',`<path class="v" pathLength="1" d="M${a+3} ${b}C${m} ${b} ${m} ${y+26} ${x-3} ${y+26}"/>`)}
- const c={el,x,y,n:0,ref:q.ref,Z:[el.querySelector('b')]};bz.K.push(c);bz.i=i;bz.warte=performance.now()+(i?520:260);bz.stf.classList.add('weit');bCam(c);bStift(c,c.Z[0]);$('#kse').textContent=`Karte ${i+1}`}
+ const c={el,x,y,n:0,ref:q.ref,Z:[el.querySelector('b')]};bz.K.push(c);bz.i=i;bz.warte=performance.now()+(!i?120:bz.bis?180:320);bz.stf.classList.add('weit');bCam(c);bStift(c,c.Z[0]);$('#kse').textContent=`Karte ${i+1}`}
 // Stiftspitze ans Ende des geschriebenen Texts setzen
 function bStift(c,z){const R=c.el.getBoundingClientRect(),n=z.lastChild,s=R.width/KB||1;let x=13,y=c.el.offsetHeight-16;if(n){const g=document.createRange();g.selectNodeContents(n);const L=g.getClientRects(),q=L[L.length-1];if(q){x=(q.right-R.left)/s;y=(q.bottom-R.top)/s-4}}else{const q=z.getBoundingClientRect();x=(q.left-R.left)/s+1;y=(q.top-R.top)/s+16}bz.stf.style.transform=`translate(${(c.x+x).toFixed(1)}px,${(c.y+y).toFixed(1)}px)`}
 function bTick(now){if(!bz)return;bz.raf=requestAnimationFrame(bTick);if(now-bz.t<30)return;const dt=Math.min(120,now-(bz.t||now-30));bz.t=now;if(!pan.classList.contains('on')||!kst.offsetWidth)return bStop();
  if(bz.i<0){bNeu(0);return}const c=bz.K[bz.i],q=bz.L[bz.i];if(!q)return bFin();if(now<bz.warte&&!ruhig())return;
  const len=L=>L.reduce((n,z)=>n+z.length,0),da=len(q.z);let offen=da-c.n;for(let i=bz.i+1;i<bz.L.length;i++)offen+=len(bz.L[i].z);
- if(c.n<da){// Tempo: gemütlich, aber nie mehr als etwa eine Sekunde hinter der KI und am Ende nach spätestens 6 Sekunden fertig
-  const noch=bz.bis?Math.max(120,bz.bis-now-(bz.L.length-bz.i-1)*520):0,v=bz.bis?Math.max(55,offen/noch*1000):Math.min(420,Math.max(42,offen*1.1));bz.rest+=v*dt/1000;let n=Math.floor(bz.rest);if(ruhig())n=1e9;if(n<1)return;bz.rest-=ruhig()?bz.rest:n;
+ if(c.n<da){// Tempo: gemütlich, aber nie weit hinter der KI und am Ende nach etwa 2,5 Sekunden fertig
+  const noch=bz.bis?Math.max(120,bz.bis-now-(bz.L.length-bz.i-1)*210):0,v=bz.bis?Math.max(90,offen/noch*1000):Math.min(900,Math.max(70,offen*2.5));bz.rest+=v*dt/1000;let n=Math.floor(bz.rest);if(ruhig())n=1e9;if(n<1)return;bz.rest-=ruhig()?bz.rest:n;
   c.n=Math.min(da,c.n+n);let k=c.n,z=c.Z[0];for(let i=0;i<q.z.length&&(k>0||!i);i++){if(!c.Z[i]){const p=document.createElement('p');p.append(document.createElement('span'));c.el.append(p);c.Z[i]=p.firstChild}z=c.Z[i];const s=q.z[i].slice(0,k);if(z.textContent!=s)z.textContent=s;k-=q.z[i].length}
   bz.stf.classList.remove('weit','wart');bStift(c,z);bCam(c);return}
  if(bz.i<bz.L.length-1){bNeu(bz.i+1);return}
