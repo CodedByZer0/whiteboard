@@ -1021,6 +1021,11 @@ $('#fs').onclick=()=>srOpen();
 let stBack=null;function modal(id,on,foc){const s=$(id);if(isOn(id)==on)return;s.classList.toggle('on',on);for(const e of document.querySelectorAll('#cv,#home,.pn:not(#ts)'))e.inert=on;
  if(on){stBack=document.activeElement;$(foc).focus({preventScroll:true})}else if(stBack&&stBack.isConnected&&!stBack.isContentEditable)stBack.focus({preventScroll:true});hist()}
 const stOn=on=>modal('#st',on,'#st [data-x]'),srOn=on=>{modal('#sr',on,'#sq');if(!on){srJob++;srQ++;srL=[]}};
+// Vollbild: Neu installierte Apps starten schon so (Manifest). Bis Chrome eine ältere Installation erneuert, und im Browser, schaltet die App selbst um.
+// Das erlaubt der Browser nur nach einem Antippen. Genutzt werden nur Stellen, die selbst keine Freigabe brauchen wie Dateiauswahl oder Mikrofon.
+const vbNativ=matchMedia('(display-mode:fullscreen)').matches,vbGeht=()=>!vbNativ&&document.fullscreenEnabled&&matchMedia('(hover:none)').matches,vbWill=()=>!!(S.s.voll??matchMedia('(display-mode:standalone)').matches);
+function vbSetz(){if(!vbGeht())return;const an=!!document.fullscreenElement;if(vbWill()&&!an)document.documentElement.requestFullscreen({navigationUI:'hide'}).catch(()=>{});else if(!vbWill()&&an)document.exitFullscreen().catch(()=>{})}
+addEventListener('click',e=>{if(vbWill()&&!editing()&&e.target.closest('#cv,#top,.ht[data-id]')&&!e.target.closest('input,a,[contenteditable=true]'))setTimeout(vbSetz)});
 const KEYS=[['Doppelklick','neue Notiz'],['Strg + F','alle Boards durchsuchen'],['Umschalt + Klick','mehrere Karten auswählen'],['Umschalt + Ziehen','Rahmen um Karten aufziehen'],['Strg + A','alle Karten auswählen'],['Strg + V','Text, Link oder Bild einfügen'],['Eingabe','gewählte Karte bearbeiten'],['Pfeiltasten','Auswahl oder Board schieben, mit Umschalt schneller'],['Strg + D','duplizieren'],['Entf','löschen'],['Strg + Z / Y','rückgängig / wiederherstellen'],['Strg + Mausrad','zoomen'],['Strg + 0','100 %'],['F','alles anzeigen'],['Mittlere Maustaste','Board überall verschieben'],['Esc','abwählen, dann zurück']];
 function settings(){const s=S.s,seg=(k,l)=>`<button data-th="${k}" class="${s.theme==k?'on':''}">${l}</button>`;
  $('#st').innerHTML=`<div class="md" role="dialog" aria-modal="true" aria-label="Einstellungen"><div class="mh"><b>Einstellungen</b><button data-x aria-label="Schließen">✕</button></div>
@@ -1029,6 +1034,7 @@ function settings(){const s=S.s,seg=(k,l)=>`<button data-th="${k}" class="${s.th
 <p class="nt" style="margin:14px 0 6px">Größe der Leisten und der Startseite</p><div class="sg">${[['klein','Klein'],['normal','Normal'],['gross','Groß']].map(([k,l])=>`<button data-ui="${k}" class="${(typeof s.ui=='number'?'':UI[s.ui]?s.ui:'normal')==k?'on':''}">${l}</button>`).join('')}</div>
 <label class="tl"><input type="checkbox" class="ck" data-k="grid"${s.grid?' checked':''}>Hintergrundmuster anzeigen</label>
 <label class="tl"><input type="checkbox" class="ck" data-k="anim"${s.anim?' checked':''}>Animationen</label>
+${vbGeht()?`<label class="tl"><input type="checkbox" class="ck" data-k="voll"${vbWill()?' checked':''}>Vollbild: Leisten des Handys ausblenden</label>`:''}
 <label class="tl"><input type="checkbox" class="ck" data-k="tips"${s.tips<TIPS?' checked':''}>Bedienungstipps beim Start</label>
 ${syBox()}
 ${kiForm()}
@@ -1125,7 +1131,7 @@ $('#st').onclick=e=>{const t=e.target;if(t.id=='st'||t.closest('[data-x]'))stOn(
  const i=t.closest('[data-i1]');if(i&&impD){const x=impD,id=i.dataset.i1;impD=null;(id?impOne(x,id):impAll(x)).catch(impErr)}
  if(t.closest('[data-up]'))upd?upGo():upAsk(t.closest('[data-up]'));
  bakClick(e)};
-$('#st').onchange=e=>{const t=e.target,k=t.dataset.k;if(k=='tips'){S.s.tips=t.checked?0:TIPS;hnShown=0;if(!t.checked)hideHint()}else if(k){S.s[k]=t.checked?1:0;applyTheme()}save()};
+$('#st').onchange=e=>{const t=e.target,k=t.dataset.k;if(k=='tips'){S.s.tips=t.checked?0:TIPS;hnShown=0;if(!t.checked)hideHint()}else if(k){S.s[k]=t.checked?1:0;applyTheme();if(k=='voll')vbSetz()}save()};
 // Prüft Daten aus Backups und vom Geräte-Abgleich, bevor sie ins Whiteboard kommen
 const okId=v=>typeof v=='string'&&/^\w{1,32}$/.test(v)&&!(v in{}),okNum=v=>typeof v=='number'&&isFinite(v),okHex=v=>typeof v=='string'&&/^#[0-9a-f]{6}$/i.test(v),okTx=v=>v==null||typeof v=='string';
 const okItem=q=>!!q&&okId(q.id)&&DW.hasOwnProperty(q.k)&&okNum(q.x)&&okNum(q.y)&&okNum(q.w)&&q.w>0&&(okNum(q.c)||okHex(q.c))&&okTx(q.t)&&okTx(q.u)&&okTx(q.im)&&Array.isArray(q.l)&&q.l.every(x=>x&&okTx(x.t))&&(q.k!='i'||q.s==null||!!picId(q.s)||isPic(q.s))&&(q.k!='b'||okId(q.r));
