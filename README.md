@@ -2,7 +2,7 @@
 
 **Early Access.** You can use it already, but I am still building it. Things may change or break, so export a backup of your boards now and then.
 
-A free canvas for notes, to-do lists, images, links and arrows. An optional AI assistant talks with you about your ideas and suggests cards, images and diagrams. Everything lives in one HTML file, with nothing to install.
+A free canvas for notes, to-do lists, images, links and arrows. An optional AI assistant talks with you about your ideas and suggests cards and diagrams. Everything lives in one HTML file, with nothing to install.
 
 ![A board with notes, lists and arrows](screenshot.png)
 
@@ -30,7 +30,7 @@ Nothing is added right away. Suggestions lie on the board as faded cards with a 
 
 Tap the sound wave in the input field to talk with the assistant. It answers out loud, then listens again by itself. Tap the wave to interrupt it, or "Beenden" to stop. You can pick a voice in the settings.
 
-Photos come from Wikimedia Commons. An accepted photo keeps its author, license and a link to the source. Check the license before you publish a board. You can turn photos off in the settings.
+Photos come from Wikimedia Commons. An accepted photo keeps its author, license and a link to the source. Check the license before you publish a board. The assistant only looks for photos when you ask for one, and you can turn them off in the settings.
 
 It works with Claude, ChatGPT, Gemini, OpenRouter, Mistral, Groq, DeepSeek or Grok using your own API key, with a local model through LM Studio or Ollama, or with any other service that has an OpenAI-compatible API and allows requests from the browser. Speech recognition is built into Chrome, Edge and Safari. In other browsers you can type instead.
 
