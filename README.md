@@ -1,8 +1,8 @@
-# Whiteboard
+# Agel
 
 **Early Access.** You can use it already, but I am still building it. Things may change or break, so export a backup of your boards now and then.
 
-A free canvas for notes, to-do lists, images, links and arrows. An optional AI assistant talks with you about your ideas and suggests cards and diagrams. Everything lives in one HTML file, with nothing to install.
+Agel is a whiteboard: a free canvas for notes, to-do lists, images, links and arrows. An optional AI assistant talks with you about your ideas and suggests cards and diagrams. Everything lives in one HTML file, with nothing to install.
 
 ![A board with notes, lists and arrows](screenshot.png)
 
@@ -24,9 +24,11 @@ Host the files on a web address with `https`, for example with GitHub Pages, and
 
 ## AI assistant (optional)
 
-Tap the microphone in the top bar, then say or type an idea, or just a rough vision like "I want to open a small café". A small window shows the assistant writing card after card. It may ask a question, which you can answer with a tap or in your own words. Drag the edge of the panel to resize it. The assistant suggests notes, to-do lists, columns, photos, links and sub-boards, and connects them.
+Tap the microphone in the top bar to open the assistant. Then type an idea, or tap the microphone in the input field and say it. The browser only asks for microphone access at that point. It can be a finished idea or just a rough vision like "I want to open a small café". A small window shows the assistant writing card after card. It may ask a question, which you can answer with a tap or in your own words. Drag the edge of the panel to resize it. The assistant suggests notes, to-do lists, columns, photos, links and sub-boards, and connects them.
 
-Nothing is added right away. Suggestions lie on the board as faded cards with a dashed frame, and changes to your own cards are only marked. Accept (✓) or discard (✕) them one by one or all at once, in the assistant or on the board. You can also say "übernehmen" or "verwerfen". Accepting is one step that you can undo. Open suggestions are not part of your boards, so they never reach sync or backups.
+The assistant already writes cards while you are still speaking. It can also edit, recolour, check off, connect, disconnect and delete cards, and rename the board.
+
+New cards, edits and deletions wait for your OK. Renaming the board and removing connections happen at once and can be undone. Suggestions lie on the board as faded cards with a dashed frame, and changes to your own cards are only marked. Accept (✓) or discard (✕) them one by one or all at once, in the assistant or on the board. You can also say "übernehmen" or "verwerfen". Accepting is one step that you can undo. Open suggestions are not part of your boards, so they never reach sync or backups.
 
 Tap the sound wave in the input field to talk with the assistant. It answers out loud, then listens again by itself. Tap the wave to interrupt it, or "Beenden" to stop. You can pick a voice in the settings.
 
@@ -70,7 +72,7 @@ Boards and images are stored in your browser (IndexedDB). Clearing the browser's
 The app does contact other services in these cases:
 
 - When you turn on sync, your encrypted boards and images go to your own GitHub account.
-- When you use the AI assistant, what you say, the recent conversation, the names of your boards and the content of the affected board go to the provider you picked.
+- When you use the AI assistant, what you say (also while you are still speaking, unless you turn that off in the settings), the recent conversation, the names of your boards and the content of the affected board go to the provider you picked.
 - When the assistant suggests a photo, its search words go to Wikimedia Commons, and the photo is loaded from there.
 - Some browser voices send the text to be spoken to the maker of the browser.
 - Speech recognition is done by your browser. Chrome sends the audio to Google for this.
@@ -78,7 +80,7 @@ The app does contact other services in these cases:
 
 ## Kurz auf Deutsch
 
-Eine freie Fläche für Notizen, Pfeile und Ideen, auf Wunsch mit KI-Assistent, der Vorschläge macht und mit dir spricht. `index.html` herunterladen, im Browser öffnen, loslegen. Das Whiteboard ist noch im Early Access, ich baue weiter daran.
+Agel ist ein Whiteboard: eine freie Fläche für Notizen, Pfeile und Ideen, auf Wunsch mit KI-Assistent, der Vorschläge macht und mit dir spricht. `index.html` herunterladen, im Browser öffnen, loslegen. Agel ist noch im Early Access, ich baue weiter daran.
 
 ## Copyright
 
