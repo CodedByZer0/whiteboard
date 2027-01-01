@@ -12,17 +12,23 @@ Download `index.html` and open it in your browser. Double-click the board to add
 
 The search button (`Ctrl+F`) finds text in all boards. To select several cards, hold `Shift` and click them or drag a frame around them. On a phone, hold one card and then tap the others. You can move, color, copy or delete them together, or send them to another board.
 
+## Themes and design editor
+
+The settings offer 130 color themes, light and dark. The app remembers one of each, so the light/dark button switches between your two favorites. The editor next to them changes colors, sizes, corners, shadows, font, toolbar position, board pattern and arrows, and you see every change on your board right away. Changing a built-in theme creates your own copy.
+
+You can share a design as a short code. Experts can add their own CSS. It is undone after 15 seconds unless you confirm it, and CSS inside a shared code is never applied by itself. The design applies to this device only.
+
 ## Install it on your phone (optional)
 
 Host the files on a web address with `https`, for example with GitHub Pages, and open it in Chrome on your phone. Then choose "Add to Home screen". The app starts without the browser bar, works offline and loads the newest version whenever you are online. `sw.js`, `manifest.webmanifest` and the icons are only needed for this.
 
 ## AI assistant (optional)
 
-Say or type an idea, or just a rough vision like "I want to open a small café". The assistant suggests notes, to-do lists, columns, photos, links and sub-boards, and connects them.
+Tap the microphone in the top bar, then say or type an idea, or just a rough vision like "I want to open a small café". A small window shows the assistant writing card after card. It may ask a question, which you can answer with a tap or in your own words. Drag the edge of the panel to resize it. The assistant suggests notes, to-do lists, columns, photos, links and sub-boards, and connects them.
 
 Nothing is added right away. Suggestions lie on the board as faded cards with a dashed frame, and changes to your own cards are only marked. Accept (✓) or discard (✕) them one by one or all at once, in the assistant or on the board. You can also say "übernehmen" or "verwerfen". Accepting is one step that you can undo. Open suggestions are not part of your boards, so they never reach sync or backups.
 
-Tap "Gespräch" to talk with the assistant. It answers out loud, then listens again by itself. Tap the orb to interrupt it. You can pick a voice in the settings.
+Tap the sound wave in the input field to talk with the assistant. It answers out loud, then listens again by itself. Tap the wave to interrupt it, or "Beenden" to stop. You can pick a voice in the settings.
 
 Photos come from Wikimedia Commons. An accepted photo keeps its author, license and a link to the source. Check the license before you publish a board. You can turn photos off in the settings.
 
