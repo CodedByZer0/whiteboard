@@ -22,6 +22,10 @@ You can share a design as a short code. Experts can add their own CSS. It is und
 
 Host the files on a web address with `https`, for example with GitHub Pages, and open it in Chrome on your phone. Then choose "Add to Home screen". The app starts in full screen without the browser bar, works offline and loads the newest version whenever you are online. `sw.js`, `manifest.webmanifest` and the icons are only needed for this.
 
+## Share and print
+
+Tap the share button (top bar on a computer, next to undo on a phone) to turn a board into an image or an A4 PDF. You can take the whole board, only the cards you can see, or only the selected ones. Then share it with another app such as WhatsApp, save it, or print it. A large board can be split into several pages so that it stays readable, and a dark board can be exported in light colours to save ink. The file is created on your device and is not uploaded anywhere. Boards with more than 2,000 cards are exported in parts: the visible or the selected cards.
+
 ## AI assistant (optional)
 
 Tap the microphone in the top bar to open the assistant. Then type an idea, or tap the microphone in the input field and say it. The browser only asks for microphone access at that point. It can be a finished idea or just a rough vision like "I want to open a small café". A small window shows the assistant writing card after card. It may ask a question, which you can answer with a tap or in your own words. Drag the edge of the panel to resize it. The assistant suggests notes, to-do lists, columns, photos, links and sub-boards, and connects them.

@@ -305,6 +305,13 @@ body.vo #tb,body.vo.hs:not(.home) #sb,.vo #zm{display:none}
 body.hs:not(.home) #sb{gap:4px}#sb .cd{width:26px;height:26px}#sb button:not(.cd){min-width:38px;height:44px}
 }
 @media(max-height:460px){#ko{padding-bottom:8px}#kst.live{height:52%}}
+/* Teilen und Drucken. Auf dem Handy ist oben kein Platz, dort sitzt der Knopf neben Rückgängig. */
+#zm .tei,.home .tei{display:none!important}
+@media(max-width:640px),(max-height:500px) and (pointer:coarse){#tr .tei{display:none!important}body:not(.home) #zm .tei{display:block!important}}
+#tei{position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;color:var(--ink);font:14px/1.45 var(--ff)}#tei *{animation:none!important;transition:none!important}
+#tk{display:grid;gap:8px;margin:14px 0 12px}.tvo{display:flex;gap:10px;justify-content:safe center;align-items:center;min-height:180px;height:min(38vh,340px);overflow-x:auto;padding:12px;border-radius:12px;background:var(--hov)}.tvo img{display:block;width:auto;height:auto;max-width:100%;max-height:100%;border-radius:4px;box-shadow:0 1px 6px #0004}.tvo img{flex:none}.tvo img:not(:only-child){max-width:86%}
+#tn{margin:10px 0 0;min-height:18px}.ta{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.ta .kbtn{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;margin:0;min-height:46px;font-size:14px}.ta .pr{background:var(--ac);color:var(--on)}.ta .kbtn:disabled{opacity:.5;cursor:default}
+#dr{display:none}@media print{html,body{height:auto!important;overflow:visible!important;background:none!important}body:has(#dr)>:not(#dr){display:none!important}#dr{display:block}#dr img{display:block;break-after:page}#dr img:last-child{break-after:auto}}
 /* Ladeanimation: Der Stift tippt den Punkt und zieht den Bogen des Icons. --t hält sie beim Neuzeichnen im Takt. */
 .wl{overflow:visible;display:block;flex:none;--pen:#151924;--pf:#fff;fill:none;stroke-linecap:round;stroke-linejoin:round}[data-th=dark] .wl{--pen:#eef1f8;--pf:#1e2533}
 .wl .p{animation:wlp 2.6s var(--t,0s) infinite}.wl .b{stroke:#05e47a;stroke-width:28;stroke-dasharray:1 1;animation:wlb 2.6s var(--t,0s) infinite linear}.wl .d{fill:#05e47a;transform-origin:314.5px 717px;animation:wld 2.6s var(--t,0s) infinite}
@@ -324,7 +331,7 @@ body.hs:not(.home) #sb{gap:4px}#sb .cd{width:26px;height:26px}#sb button:not(.cd
 <div class="pn" id="top"><button class="lg" data-u="-1" aria-label="Start" title="Alle Boards"></button><button class="bk" aria-label="Zurück"></button><span id="cr" style="display:flex;align-items:center"></span></div>
 <div class="pn" id="tb"></div>
 <div class="pn" id="sb"></div>
-<div class="pn" id="zm"><button data-h="u" title="Rückgängig (Strg+Z)" aria-label="Rückgängig"></button><button data-h="r" title="Wiederherstellen (Strg+Y)" aria-label="Wiederherstellen"></button><s style="width:1px;height:18px;background:var(--ov);margin:0 4px"></s><button data-z="-1" title="Verkleinern">−</button><button data-z="0" id="zp" title="100 %, nochmal: alles anzeigen">100%</button><button data-z="1" title="Vergrößern">+</button><button data-z="f" title="Alles anzeigen (F)"></button></div>
+<div class="pn" id="zm"><button data-h="u" title="Rückgängig (Strg+Z)" aria-label="Rückgängig"></button><button data-h="r" title="Wiederherstellen (Strg+Y)" aria-label="Wiederherstellen"></button><s style="width:1px;height:18px;background:var(--ov);margin:0 4px"></s><button data-z="-1" title="Verkleinern">−</button><button data-z="0" id="zp" title="100 %, nochmal: alles anzeigen">100%</button><button data-z="1" title="Vergrößern">+</button><button data-z="f" title="Alles anzeigen (F)"></button><button class="tei" title="Teilen oder drucken" aria-label="Teilen oder drucken"></button></div>
 <div class="pn gone" id="hn"><span>Rechtsklick: Menü &nbsp;·&nbsp; Doppelklick: neue Notiz &nbsp;·&nbsp; Punkt am Kartenrand ziehen: Pfeil oder neue Notiz</span><button title="Tipps nicht mehr zeigen" aria-label="Tipps nicht mehr zeigen">✕</button></div>
 <div class="pn" id="gb" role="status"></div><div class="pn" id="tr"></div><div class="pn" id="cm"></div><div id="st"></div><div id="sr"></div><div class="pn" id="ts" role="status"></div>
 <input type="file" id="fi" accept="image/*" multiple hidden><input type="file" id="fj" accept=".json,.jsonl" hidden>
@@ -333,7 +340,7 @@ body.hs:not(.home) #sb{gap:4px}#sb .cd{width:26px;height:26px}#sb button:not(.cd
 if(/iP(hone|ad|od)/.test(navigator.userAgent)||navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1)document.querySelector('meta[name=viewport]').content+=',maximum-scale=1';
 const $=s=>document.querySelector(s),cv=$('#cv'),w=$('#w'),wo=$('#wo'),gw=$('#gw');
 const CL=['#ffffff','#fff1a8','#ffd3dc','#c8ecd6','#cde3ff','#e4d8ff'],DW={n:220,t:260,c:280,i:240,l:290,b:200};
-const IC={undo:'M8 5L4 9l4 4M4 9h10a5 5 0 0 1 0 10h-3',redo:'M16 5l4 4-4 4M20 9H10a5 5 0 0 0 0 10h3',edit:'M4 20l1-4.5L16 4.5a2.1 2.1 0 0 1 3 0l.5.5a2.1 2.1 0 0 1 0 3L8.5 19zM14 6.5l3.5 3.5',open:'M7 17L17 7M9 7h8v8',find:'M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM15.5 15.5L20 20',mv:'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM8.5 13H15M12.5 10.5L15 13l-2.5 2.5',pal:'M12 3.5s6 6.2 6 10.5a6 6 0 0 1-12 0c0-4.3 6-10.5 6-10.5z',all:'M4 4h16v16H4zM8 12l3 3 5-6',no:'M6 6l12 12M18 6L6 18',plus:'M12 5v14M5 12h14',fit:'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5',turn:'M5 8h13l-3-3M19 16H6l3 3',n:'M5 4h14v12l-4 4H5zM15 20v-4h4',t:'M4 5h5v5H4zM5 7.5l1.2 1.2L8 6.5M12 7h8M4 14h5v5H4zM12 16.5h8',c:'M4 4h6v16H4zM14 4h6v10h-6z',i:'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9h.01',l:'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1',b:'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',dup:'M8 8h11v11H8zM5 15V5h10',del:'M5 7h14M10 11v6M14 11v6M7 7l1 12h8l1-12M9 7V4h6v3',back:'M15 5l-7 7 7 7',mic:'M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3',stop:'M7 7h10v10H7z',send:'M5 12h14M13 6l6 6-6 6',laut:'M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12',leise:'M4 9v6h4l5 4V5L8 9zM17 10l4 4M21 10l-4 4',talk:'M5 10v4M9 6.5v11M13 9v6M17 5v14M21 10.5v3',wurf:'M4 7h3l10 10h3M4 17h3l2.5-2.5M14.5 9.5L17 7h3M18 4.5L20.5 7 18 9.5M18 14.5l2.5 2.5-2.5 2.5',lg:'M5 6h14M5 12h9M5 18h12',sun:'M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z',moon:'M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z',set:'M4 7h10M18 7h2M4 17h2M10 17h10M14 4v6M6 14v6'};
+const IC={undo:'M8 5L4 9l4 4M4 9h10a5 5 0 0 1 0 10h-3',redo:'M16 5l4 4-4 4M20 9H10a5 5 0 0 0 0 10h3',edit:'M4 20l1-4.5L16 4.5a2.1 2.1 0 0 1 3 0l.5.5a2.1 2.1 0 0 1 0 3L8.5 19zM14 6.5l3.5 3.5',open:'M7 17L17 7M9 7h8v8',find:'M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM15.5 15.5L20 20',mv:'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM8.5 13H15M12.5 10.5L15 13l-2.5 2.5',pal:'M12 3.5s6 6.2 6 10.5a6 6 0 0 1-12 0c0-4.3 6-10.5 6-10.5z',all:'M4 4h16v16H4zM8 12l3 3 5-6',no:'M6 6l12 12M18 6L6 18',plus:'M12 5v14M5 12h14',fit:'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5',turn:'M5 8h13l-3-3M19 16H6l3 3',n:'M5 4h14v12l-4 4H5zM15 20v-4h4',t:'M4 5h5v5H4zM5 7.5l1.2 1.2L8 6.5M12 7h8M4 14h5v5H4zM12 16.5h8',c:'M4 4h6v16H4zM14 4h6v10h-6z',i:'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9h.01',l:'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1',b:'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',dup:'M8 8h11v11H8zM5 15V5h10',del:'M5 7h14M10 11v6M14 11v6M7 7l1 12h8l1-12M9 7V4h6v3',back:'M15 5l-7 7 7 7',mic:'M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3',stop:'M7 7h10v10H7z',send:'M5 12h14M13 6l6 6-6 6',laut:'M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12',leise:'M4 9v6h4l5 4V5L8 9zM17 10l4 4M21 10l-4 4',talk:'M5 10v4M9 6.5v11M13 9v6M17 5v14M21 10.5v3',wurf:'M4 7h3l10 10h3M4 17h3l2.5-2.5M14.5 9.5L17 7h3M18 4.5L20.5 7 18 9.5M18 14.5l2.5 2.5-2.5 2.5',teil:'M12 15V4M8 7.5L12 3.5l4 4M7 11H5v9h14v-9h-2',save:'M12 4v11M8 11.5l4 4 4-4M5 20h14',druck:'M7 9V4h10v5M7 17H4V9h16v8h-3M7 14h10v6H7z',lg:'M5 6h14M5 12h9M5 18h12',sun:'M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z',moon:'M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z',set:'M4 7h10M18 7h2M4 17h2M10 17h10M14 4v6M6 14v6'};
 const ic=(n,s=20)=>`<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${IC[n]}"/></svg>`;
 // Ladeanimation. zu: deckt alles ab (App-Start, Backup), sonst liegt sie nur auf dem leeren Board
 const wl=n=>`<svg class="wl" viewBox="270 262 500 500" width="${n}" height="${n}" style="--t:-${performance.now()%2600|0}ms" aria-hidden="true">${WL}</svg>`,WL=$('#ld .wl').innerHTML;
@@ -751,7 +758,7 @@ const CN=['Weiß','Gelb','Rosa','Grün','Blau','Lila'],PH=matchMedia('(max-width
 let pal=0,mb=null;// Mehrfachauswahl: Farbreihe offen; linke obere Ecke der Auswahl
 const swatches=c=>CN.map((n,i)=>`<button class="cd${c===i?' on':''}" style="background:var(--c${i})" data-a="col" data-i="${i}" title="${n}" aria-label="Farbe ${n}"></button>`).join('')+`<label class="cd hx" title="Eigene Farbe"><input type="color" data-a="hex" aria-label="Eigene Farbe" value="${okHex(c)?c:'#0b8f7e'}"></label>`;
 function selBar(){const it=sel&&find(sel),b=$('#sb'),B=(a,t,i=a,x='')=>`<button data-a="${a}" title="${t}${x}" aria-label="${t}">${ic(i,18)}</button>`;
- b.innerHTML=ms.size?pal?swatches()+'<s></s>'+B('pal','Zurück','back'):`<b class="nr" role="status" aria-label="${ms.size} ausgewählt">${ms.size}</b>`+B('pal','Farbe')+B('dup','Duplizieren','dup',' (Strg+D)')+B('mv','Auf anderes Board verschieben')+B('del','Löschen','del',' (Entf)')+'<s></s>'+B('none','Auswahl aufheben','no',' (Esc)')
+ b.innerHTML=ms.size?pal?swatches()+'<s></s>'+B('pal','Zurück','back'):`<b class="nr" role="status" aria-label="${ms.size} ausgewählt">${ms.size}</b>`+B('pal','Farbe')+B('dup','Duplizieren','dup',' (Strg+D)')+B('mv','Auf anderes Board verschieben')+B('teil','Teilen oder drucken')+B('del','Löschen','del',' (Entf)')+'<s></s>'+B('none','Auswahl aufheben','no',' (Esc)')
   :it?('ntcb'.includes(it.k)?swatches(it.c)+'<s></s>':'')+(it.k!='b'?B('dup','Duplizieren','dup',' (Strg+D)'):'')+B('del','Löschen','del',' (Entf)')
   :sa?`<button class="wd" data-a="turn">${ic('turn',18)}Umkehren</button><button class="wd" data-a="arrow">${ic('del',18)}Pfeil löschen</button>`:'';
  document.body.classList.toggle('hs',!!(ms.size||it||sa));barPos()}
@@ -769,7 +776,7 @@ function dup(ids){const B=cur(),S_=new Set(ids),M=new Map,N=[];for(const q of B.
  const A=B.a.filter(a=>M.has(a.a)&&M.has(a.b)).map(a=>({id:uid(),a:M.get(a.a),b:M.get(a.b)}));for(const c of N)B.i.push(c);for(const a of A)B.a.push(a);
  for(const c of N)fresh.add(c.id);pick(null);if(ids.length>1)ms=new Set(N.map(c=>c.id));else sel=N[0].id;if(N.length>ALL)render();else grow(N.map(c=>c.id));save()}
 function setCol(c){for(const id of chosen()){const q=find(id);if(!q||!'ntcb'.includes(q.k))continue;q.c=c;const e=EL.get(id),t=tx(c);if(!e)continue;const s=e.style;s.setProperty('--c',cc(c));t?s.setProperty('--tx',t):s.removeProperty('--tx')}}
-function act(x,i){if(x=='arrow')return delArrow();if(x=='turn')return turnArrow();if(x=='none')return pick(null);if(x=='pal'){pal^=1;selBar();return}if(x=='all'){selAll();return}
+function act(x,i){if(x=='arrow')return delArrow();if(x=='turn')return turnArrow();if(x=='none')return pick(null);if(x=='pal'){pal^=1;selBar();return}if(x=='all'){selAll();return}if(x=='teil')return teilOpen();
  const ids=chosen();if(!ids.length)return;if(x=='col'){setCol(+i);save();selBar()}else if(x=='dup')dup(ids);else if(x=='del')del(ids);else if(x=='mv')srOpen('mv')}
 $('#sb').onclick=e=>{const b=e.target.closest('button');if(b)act(b.dataset.a,b.dataset.i)};
 $('#sb').oninput=e=>{setCol(e.target.value);saveSoon()};
@@ -909,8 +916,8 @@ cv.addEventListener('wheel',e=>{e.preventDefault();const r=cv.getBoundingClientR
   zoomAt(f,e.clientX-r.left,e.clientY-r.top)}
  else{stopZoom();const v=cur().v;v.x-=dx;v.y-=dy;view();saveSoon()}},{passive:false});
 cv.addEventListener('pointerdown',stopZoom,true);
-$('#zm').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.h){b.dataset.h=='u'?unDo():reDo();return}const z=b.dataset.z;z=='f'||z=='0'&&Math.abs((zA?zA.t:cur().v.z)-1)<.005?fit():z=='0'?zoomReset():zoomCenter(z=='1'?1.25:1/1.25)};
-$('#zm [data-z=f]').innerHTML=ic('fit',17);$('#zm [data-h=u]').innerHTML=ic('undo',19);$('#zm [data-h=r]').innerHTML=ic('redo',19);
+$('#zm').onclick=e=>{const b=e.target.closest('button');if(!b||b.className=='tei')return;if(b.dataset.h){b.dataset.h=='u'?unDo():reDo();return}const z=b.dataset.z;z=='f'||z=='0'&&Math.abs((zA?zA.t:cur().v.z)-1)<.005?fit():z=='0'?zoomReset():zoomCenter(z=='1'?1.25:1/1.25)};
+$('#zm [data-z=f]').innerHTML=ic('fit',17);$('#zm [data-h=u]').innerHTML=ic('undo',19);$('#zm [data-h=r]').innerHTML=ic('redo',19);$('#zm .tei').innerHTML=ic('teil',19);
 $('#tb').innerHTML=[['n','Notiz'],['t','To-do-Liste','Liste'],['c','Spalte'],['i','Bild'],['l','Link'],['b','Unterboard','Board']].map(([k,l,s=l])=>`<button data-k="${k}" data-l="${l}" data-s="${s}" aria-label="${l}">${ic(k,22)}</button>`).join('');
 $('#tb').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;if(k=='i')$('#fi').click();else{const it=put(k);focusE(it.id,k=='l'?'u':'t')}};
 $('#fi').onchange=e=>{imgs([...e.target.files],...(ip||[]));ip=null;e.target.value=''};
@@ -945,7 +952,7 @@ cv.oncontextmenu=e=>{e.preventDefault();if(e.target.closest('.card')&&(e.pointer
  const cd=e.target.closest('.card'),g=e.target.closest('[data-aid]'),[x,y]=pt(e),L=l=>l.map(([a,t,i=a])=>`<button class="mi" data-c="${a}">${ic(i,17)}${t}</button>`).join('');let h;
  if(cd){const id=cd.dataset.id,n=ms.has(id)?ms.size:0;if(!n)pick(id);h=(n?`<small>${n==1?'1 Karte':n+' Karten'}</small>`:'')+L([...(!n&&find(id).k=='b'?[]:[['dup','Duplizieren']]),['mv','Verschieben nach …'],['del','Löschen']])}
  else if(g){pickArrow(g.dataset.aid);h=L([['turn','Richtung umkehren'],['arrow','Pfeil löschen','del']])}
- else h='<small>Neu auf dem Board</small>'+[['n','Notiz'],['t','To-do-Liste'],['c','Spalte'],['i','Bild'],['l','Link'],['b','Unterboard']].map(([k,l])=>`<button class="mi" data-k="${k}">${ic(k,17)}${l}</button>`).join('')+(cur().i.length?'<s></s>'+L([['all','Alles auswählen']]):'');
+ else h='<small>Neu auf dem Board</small>'+[['n','Notiz'],['t','To-do-Liste'],['c','Spalte'],['i','Bild'],['l','Link'],['b','Unterboard']].map(([k,l])=>`<button class="mi" data-k="${k}">${ic(k,17)}${l}</button>`).join('')+(cur().i.length?'<s></s>'+L([['all','Alles auswählen'],['teil','Teilen oder drucken']]):'');
  cm.innerHTML=h;cm._p=[x,y];hideCm();void cm.offsetWidth;
  cm.classList.add('on');cm.style.left=Math.max(8,Math.min(e.clientX,innerWidth-cm.offsetWidth-8))+'px';cm.style.top=Math.max(8,Math.min(e.clientY,innerHeight-cm.offsetHeight-8))+'px'};
 cm.onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;hideCm();const[x,y]=cm._p,k=b.dataset.k;
@@ -1015,21 +1022,21 @@ function applyTheme(){const s=S.s,d=dunkelJetzt(),r=document.documentElement,set
 for(const e of['animationstart','transitionrun'])addEventListener(e,e=>{const v=S.s.fo&&S.s.fo.an;if(v&&e.target.getAnimations&&!e.target.closest('.out,.weg,#kst,#ld'))for(const a of e.target.getAnimations())a.playbackRate=v},true);
 const ucss=document.head.appendChild(document.createElement('style'));function cssAn(c){c=typeof c=='string'?c:'';if(ucss.textContent!=c)ucss.textContent=c;for(const[k,v]of[['display','block'],['visibility','visible'],['opacity','1']])c?document.documentElement.style.setProperty(k,v,'important'):document.documentElement.style.removeProperty(k)}
 matchMedia('(prefers-color-scheme:dark)').onchange=()=>applyTheme();
-$('#tr').innerHTML=`<button id="vb" title="KI-Assistent" aria-label="KI-Assistent">${ic('mic',19)}</button><button id="fs" title="Suchen (Strg+F)" aria-label="Suchen">${ic('find',19)}</button><button id="tg" title="Hell / Dunkel" aria-label="Hell / Dunkel"></button><button id="se" title="Einstellungen" aria-label="Einstellungen">${ic('set',19)}</button>`;
+$('#tr').innerHTML=`<button id="vb" title="KI-Assistent" aria-label="KI-Assistent">${ic('mic',19)}</button><button id="fs" title="Suchen (Strg+F)" aria-label="Suchen">${ic('find',19)}</button><button class="tei" title="Teilen oder drucken (Strg+P)" aria-label="Teilen oder drucken">${ic('teil',19)}</button><button id="tg" title="Hell / Dunkel" aria-label="Hell / Dunkel"></button><button id="se" title="Einstellungen" aria-label="Einstellungen">${ic('set',19)}</button>`;
 $('#tg').onclick=()=>{S.s.theme=document.documentElement.dataset.th=='dark'?'light':'dark';applyTheme();save()};
 $('#se').onclick=()=>settings();
 $('#fs').onclick=()=>srOpen();
 // Solange das Fenster offen ist, ist der Rest gesperrt; danach geht der Fokus zurück
 let stBack=null;function modal(id,on,foc){const s=$(id);if(isOn(id)==on)return;s.classList.toggle('on',on);for(const e of document.querySelectorAll('#cv,#home,.pn:not(#ts)'))e.inert=on;
  if(on){stBack=document.activeElement;$(foc).focus({preventScroll:true})}else if(stBack&&stBack.isConnected&&!stBack.isContentEditable)stBack.focus({preventScroll:true});hist()}
-const stOn=on=>modal('#st',on,'#st [data-x]'),srOn=on=>{modal('#sr',on,'#sq');if(!on){srJob++;srQ++;srL=[]}};
+const stOn=on=>{if(!on)teilWeg();modal('#st',on,'#st [data-x]')},srOn=on=>{modal('#sr',on,'#sq');if(!on){srJob++;srQ++;srL=[]}};
 // Vollbild: Neu installierte Apps starten schon so (Manifest). Bis Chrome eine ältere Installation erneuert, und im Browser, schaltet die App selbst um.
 // Das erlaubt der Browser nur nach einem Antippen. Genutzt werden nur Stellen, die selbst keine Freigabe brauchen wie Dateiauswahl oder Mikrofon.
 // Beides nur beim Start lesen: Im Vollbild meldet der Browser danach selbst „fullscreen“. Manche Handys geben sich als Gerät mit Maus aus, deshalb zählt auch der Name.
 const vbNativ=matchMedia('(display-mode:fullscreen)').matches,vbApp=matchMedia('(display-mode:standalone)').matches,vbGeht=()=>!vbNativ&&document.fullscreenEnabled&&(matchMedia('(hover:none)').matches||/Android/.test(navigator.userAgent)),vbWill=()=>!!(S.s.voll??vbApp);
 function vbSetz(){if(!vbGeht())return;const an=!!document.fullscreenElement;if(vbWill()&&!an)document.documentElement.requestFullscreen({navigationUI:'hide'}).catch(()=>{});else if(!vbWill()&&an)document.exitFullscreen().catch(()=>{})}
 addEventListener('click',e=>{if(vbWill()&&!editing()&&e.target.closest('#cv,#top,.ht[data-id]')&&!e.target.closest('input,a,[contenteditable=true]'))setTimeout(vbSetz)});
-const KEYS=[['Doppelklick','neue Notiz'],['Strg + F','alle Boards durchsuchen'],['Umschalt + Klick','mehrere Karten auswählen'],['Umschalt + Ziehen','Rahmen um Karten aufziehen'],['Strg + A','alle Karten auswählen'],['Strg + V','Text, Link oder Bild einfügen'],['Eingabe','gewählte Karte bearbeiten'],['Pfeiltasten','Auswahl oder Board schieben, mit Umschalt schneller'],['Strg + D','duplizieren'],['Entf','löschen'],['Strg + Z / Y','rückgängig / wiederherstellen'],['Strg + Mausrad','zoomen'],['Strg + 0','100 %'],['F','alles anzeigen'],['Mittlere Maustaste','Board überall verschieben'],['Esc','abwählen, dann zurück']];
+const KEYS=[['Doppelklick','neue Notiz'],['Strg + F','alle Boards durchsuchen'],['Umschalt + Klick','mehrere Karten auswählen'],['Umschalt + Ziehen','Rahmen um Karten aufziehen'],['Strg + A','alle Karten auswählen'],['Strg + V','Text, Link oder Bild einfügen'],['Eingabe','gewählte Karte bearbeiten'],['Pfeiltasten','Auswahl oder Board schieben, mit Umschalt schneller'],['Strg + D','duplizieren'],['Entf','löschen'],['Strg + Z / Y','rückgängig / wiederherstellen'],['Strg + P','Board teilen oder drucken'],['Strg + Mausrad','zoomen'],['Strg + 0','100 %'],['F','alles anzeigen'],['Mittlere Maustaste','Board überall verschieben'],['Esc','abwählen, dann zurück']];
 function settings(){const s=S.s,seg=(k,l)=>`<button data-th="${k}" class="${s.theme==k?'on':''}">${l}</button>`;
  $('#st').innerHTML=`<div class="md" role="dialog" aria-modal="true" aria-label="Einstellungen"><div class="mh"><b>Einstellungen</b><button data-x aria-label="Schließen">✕</button></div>
 <h4>Darstellung</h4><div class="sg">${seg('auto','Automatisch')}${seg('light','Hell')}${seg('dark','Dunkel')}</div>
@@ -2059,6 +2066,120 @@ $('#st').addEventListener('click',async e=>{const b=e.target.closest('[data-y]')
 async function syHash(){const m=location.hash.match(/^#sync=(.+)$/);if(!m)return;history.replaceState(null,'',location.pathname+location.search);if(!syCan()){toast('Der Abgleich geht in diesem Browser nicht');return}
  try{await syJoin(decodeURIComponent(m[1]))}catch(e){toast(e.message)}syDraw(1)}
 addEventListener('hashchange',syHash);
+// --- Teilen und Drucken: Das Board wird hier im Gerät als Bild oder PDF gezeichnet, nichts davon geht an einen Dienst.
+// Die Karten stehen dafür unsichtbar im Dokument (#tei). Ihre fertige Lage wird ausgelesen und auf eine Zeichenfläche übertragen, so stimmen Thema, Schrift und Umbrüche.
+const TMAX=2000,A4=[595.28,841.89],RAND=28;
+let tW={},tNr=0,tErg=null,tPlan=null,tUrl=[];
+function teilWeg(){tNr++;tErg=tPlan=null;for(const u of tUrl)URL.revokeObjectURL(u);tUrl=[];$('#tei')?.remove();$('#dr')?.remove()}
+// Karten des gewählten Umfangs in Stapelreihenfolge
+function teilKarten(){const B=cur();if(tW.u=='wahl')return B.i.filter(q=>tW.ids.has(q.id));if(tW.u=='alles')return B.i;
+ const v=B.v,A=viewArea(),x0=(A.x-v.x)/v.z,y0=(A.y-v.y)/v.z,x1=x0+A.w/v.z,y1=y0+A.h/v.z;return B.i.filter(q=>q.x<x1&&q.x+q.w>x0&&q.y<y1&&q.y+HG(q)>y0)}
+function teilOpen(){const B=cur();if(!B)return;if(editing())document.activeElement.blur();flush();hideCm();
+ if(!cnt(cid())){toast('Auf diesem Board ist noch nichts zum Teilen');return}
+ const ids=new Set(chosen()),viel=part()||B.i.length>TMAX;tW={f:tW.f||'bild',u:ids.size>1?'wahl':viel?'sicht':'alles',ids,viel,s:'viele',h:null};
+ $('#st').innerHTML=`<div class="md" role="dialog" aria-modal="true" aria-label="Teilen oder drucken"><div class="mh"><b>Teilen oder drucken</b><button data-x aria-label="Schließen">✕</button></div><div id="tk"></div><div class="tvo" id="tv" role="status"></div><p class="nt" id="tn"></p><div class="ta" id="ta"></div></div>`;
+ teilForm();stOn(true);teilBau()}
+const teilHell=()=>dunkelJetzt()&&(tW.h??tW.f=='pdf');
+function teilForm(){const sg=(k,l,n)=>`<div class="sg" role="group" aria-label="${n}">${l.map(([v,t])=>`<button data-tw="${k}:${v}" aria-pressed="${tW[k]==v}" class="${tW[k]==v?'on':''}">${t}</button>`).join('')}</div>`,h=teilHell()?1:0,P=tPlan&&tPlan.viele;
+ $('#tk').innerHTML=sg('f',[['bild','Bild'],['pdf','PDF (A4)']],'Format')
+  +sg('u',[...(tW.viel?[]:[['alles','Ganzes Board']]),['sicht','Sichtbare Karten'],...(tW.ids.size?[['wahl',`Gewählte (${tW.ids.size})`]]:[])],'Umfang')
+  +(tW.f=='pdf'&&(!P||P.n>1)?sg('s',[['viele','Gut lesbar'+(P?` · ${P.n} Seiten`:'')],['eine','Auf eine Seite']],'Seiten'):'')
+  +(dunkelJetzt()?`<div class="sg" role="group" aria-label="Farben"><button data-tw="h:0" aria-pressed="${!h}" class="${h?'':'on'}">Dunkel</button><button data-tw="h:1" aria-pressed="${!!h}" class="${h?'on':''}">Hell, spart Tinte</button></div>`:'');
+ const geht=teilGeht(),B=(a,i,t,p)=>`<button class="kbtn${p?' pr':''}" data-ta="${a}"${tErg?'':' disabled'}>${ic(i,18)}${t}</button>`;
+ $('#ta').innerHTML=(geht?B('teil','teil','Teilen',1):'')+B('save','save','Speichern',!geht)+(tW.f=='pdf'?B('druck','druck','Drucken'):'');
+ $('#tn').textContent=!tErg?'':tErg.klein?'Das Board ist groß, die Schrift wird klein. Als PDF mit „Gut lesbar“ passt es besser.':tW.f=='bild'&&geht?'Tipp: WhatsApp verkleinert Bilder. Als Dokument geschickt oder als PDF bleibt alles scharf.':tW.viel&&tW.u!='wahl'?'Dieses Board ist zu groß für ein Ganzes. Geteilt werden die Karten, die du gerade siehst.':''}
+const teilGeht=()=>{try{return!!navigator.canShare&&navigator.canShare({files:[new File(['x'],tW.f=='pdf'?'a.pdf':'a.png',{type:tW.f=='pdf'?'application/pdf':'image/png'})]})}catch(e){return false}};
+const teilName=e=>(nf(S.b[cid()].t).slice(0,60)||'Board')+'.'+e,nf=t=>(t||'').replace(/[\\/:*?"<>|\x00-\x1f]+/g,' ').replace(/\s+/g,' ').replace(/^[. ]+|[. ]+$/g,'');
+// Schon beim Öffnen bauen: Teilen erlaubt der Browser nur direkt nach dem Antippen, dann muss die Datei fertig sein
+async function teilBau(){teilWeg();const nr=tNr,ok=()=>nr==tNr&&!!$('#tv'),v=$('#tv');teilForm();v.innerHTML='<p class="nt">Vorschau entsteht …</p>';
+ try{await new Promise(r=>setTimeout(r,30));if(!ok())return;let L=teilKarten();if(!L.length){v.innerHTML='<p class="nt">Hier sind keine Karten zu sehen.</p>';return}const mehr=L.length>TMAX;L=L.slice(0,TMAX);
+  const M=await teilMass(L,teilHell(),ok);if(!M||!ok())return;const S_=tW.f=='pdf'?teilSeiten(M):null;if(S_){tPlan=S_}
+  const P=S_?S_[tW.s=='eine'||S_.viele.n<2?'eine':'viele']:null,out=[],foto=L.some(q=>q.k=='i');let klein=0;
+  if(P)for(const s of P.L){out.push(await teilBlatt(M,P,s,out.length));if(!ok())return}
+  else{const k=Math.min(2,8e3/M.w,8e3/M.h,Math.sqrt(16e6/(M.w*M.h)));klein=k<.5;out.push(await teilFlaeche(M.w*k,M.h*k,foto?'image/jpeg':'image/png',c=>{c.fillStyle=M.bg;c.fillRect(0,0,M.w*k,M.h*k);teilMal(c,M,k,M.x,M.y,M.w,M.h,0,0)}))}
+  if(!ok())return;const f=P?new File([await teilPdf(out,P.q,S.b[cid()].t||'Board')],teilName('pdf'),{type:'application/pdf'}):new File([out[0].b],teilName(foto?'jpg':'png'),{type:out[0].b.type});if(!ok())return;
+  tErg={f,out,quer:P&&P.q,klein};tUrl=out.map(o=>URL.createObjectURL(o.b));v.innerHTML=tUrl.map((u,i)=>`<img src="${u}" alt="Vorschau${P?' Seite '+(i+1):''}" width="${out[i].w}" height="${out[i].h}">`).join('');teilForm();
+  if(mehr)$('#tn').textContent=`Nur die ersten ${TMAX} Karten sind dabei. Zoome näher heran oder wähle Karten aus.`}
+ catch(e){if(ok())v.innerHTML='<p class="nt">Das hat nicht geklappt. Versuch es mit weniger Karten.</p>';console.error(e)}
+ finally{if(nr==tNr)$('#tei')?.remove()}}
+async function teilFlaeche(w,h,typ,mal){const e=document.createElement('canvas');e.width=w=Math.max(1,Math.round(w));e.height=h=Math.max(1,Math.round(h));const c=e.getContext('2d',{alpha:typ=='image/png'});mal(c);const b=await new Promise(r=>e.toBlob(r,typ,.9));e.width=e.height=0;if(!b)throw new Error('Zeichenfläche zu groß');return{b,w,h}}
+// Karten unsichtbar aufstellen, Bilder laden, dann jede Fläche, Schriftzeile und jedes Symbol als Zeichenbefehl notieren
+async function teilMass(L,hell,ok){const s=document.createElement('div');s.id='tei';s.inert=true;if(hell){const c=farben((thema(S.s.tl)||STD(0)).c);for(const k of FK)if(c[k])s.style.setProperty('--'+k,c[k])}
+ const t=document.createElement('template');t.innerHTML=L.map(q=>`<div class="card k${q.k}" style="left:${q.x}px;top:${q.y}px;width:${q.w}px;--c:${cc(q.c)};${tx(q.c)?'--tx:'+tx(q.c)+';':''}">${body(q)}</div>`).join('');
+ for(const e of t.content.querySelectorAll('.ad,.rx,.op'))e.remove();
+ // Fremde Vorschaubilder nur, wenn ihr Server das Weiterverwenden erlaubt, sonst ließe sich die Zeichenfläche nicht speichern
+ const I=[...t.content.querySelectorAll('img')];for(const e of I){e.loading='eager';if(/^https?:/.test(e.getAttribute('src')||''))e.crossOrigin='anonymous'}
+ s.append(t.content);document.body.append(s);const K=[...s.children];
+ const da=e=>e.complete&&e.getAttribute('src')?0:new Promise(r=>{e.onload=e.onerror=r;setTimeout(r,8000)});
+ for(let i=0;i<I.length;i+=8){await Promise.all(I.slice(i,i+8).map(async e=>{if(e.dataset.s){const d=await picGet(e.dataset.s);if(!d)return;e.src=d}await da(e)}));if(!ok())return null}
+ for(const e of I)if(!e.naturalWidth){const p=e.closest('.lm');if(p&&!p.querySelector('.pl'))p.remove();else{if(e.closest('.ki'))e.closest('.ki').style.minHeight='120px';e.remove()}}
+ if(document.fonts)await document.fonts.ready;
+ const weiss=hell&&tW.f=='pdf'||!dunkelJetzt()&&tW.f=='pdf',O=[],F=new Map,box=new Map,m=document.createElement('canvas').getContext('2d'),R0=s.getBoundingClientRect(),X=R0.left,Y=R0.top,px=(v,w)=>/%$/.test(v)?parseFloat(v)/100*w:parseFloat(v)||0,leer=c=>!c||c=='transparent'||/(,\s*0|\/\s*0)\)$/.test(c)&&!/^rgb\(/.test(c);
+ const fa=(c,f)=>{let a=F.get(f);if(!a){m.font=f;const q=m.measureText('Hg');F.set(f,a=[q.fontBoundingBoxAscent||q.actualBoundingBoxAscent,q.fontBoundingBoxDescent||q.actualBoundingBoxDescent])}return a};
+ // Safari meldet am Zeilenumbruch zusätzlich ein leeres Kästchen
+ const sicht=r=>[...r.getClientRects()].filter(q=>q.width>.01);
+ const zeile=(n,cs,o)=>{const f=`${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`,[a,d]=fa(m,f),r=document.createRange(),put=(t,q)=>{if(q&&q.width)O.push({a:'t',x:q.left-X,y:q.top-Y,w:q.width,h:q.height,b:q.top-Y+(q.height-a-d)/2+a,t,f,c:cs.color,o})};
+  for(const w of n.data.matchAll(/\S+/g)){r.setStart(n,w.index);r.setEnd(n,w.index+w[0].length);const q=sicht(r);if(q.length<2){put(w[0],q[0]);continue}
+   // Langes Wort, mitten im Wort umbrochen: Zeichen für Zeichen nach Zeilen sammeln
+   let z='',b=null,i=w.index;for(const ch of typeof Intl=='object'&&Intl.Segmenter?[...new Intl.Segmenter().segment(w[0])].map(x=>x.segment):[...w[0]]){r.setStart(n,i);r.setEnd(n,i+=ch.length);const e=sicht(r)[0]||b;if(!e){z+=ch;continue}if(b&&Math.abs(e.top-b.top)>3){put(z,b);z='';b=null}z+=ch;b=b?{left:b.left,top:b.top,height:b.height,width:e.right-b.left}:e}put(z,b)}
+  if(cs.textDecorationLine.includes('line-through')||n.parentElement.closest('.done')){r.selectNodeContents(n);for(const q of r.getClientRects())O.push({a:'b',x:q.left-X,y:q.top-Y+q.height*.54,w:q.width,h:1.1,r:[0,0,0,0],c:cs.color,o})}};
+ const geh=(e,o)=>{const cs=getComputedStyle(e);if(cs.display=='none')return;o*=+cs.opacity;const q=e.getBoundingClientRect(),x=q.left-X,y=q.top-Y,w=q.width,h=q.height;
+  if(e.tagName=='svg'){for(const p of e.querySelectorAll('path')){const c=getComputedStyle(p);O.push({a:'s',x,y,w,h,d:p.getAttribute('d'),z:w/24,c:c.stroke,l:parseFloat(c.strokeWidth)||1.8,o})}return}
+  const r=['TopLeft','TopRight','BottomRight','BottomLeft'].map(k=>px(cs['border'+k+'Radius'],w));
+  if(e.tagName=='IMG'){const p=e.parentElement,pc=getComputedStyle(p),pr=p.getBoundingClientRect(),cl=pc.overflowX!='visible'?{x:pr.left-X,y:pr.top-Y,w:pr.width,h:pr.height,r:['TopLeft','TopRight','BottomRight','BottomLeft'].map(k=>px(pc['border'+k+'Radius'],pr.width))}:null;O.push({a:'i',x,y,w,h,r,e,cl,o});return}
+  const sh=[];if(cs.boxShadow!='none')for(const z of cs.boxShadow.split(/,(?![^(]*\))/)){if(/inset/.test(z))continue;const c=(z.match(/[a-z-]+\([^)]*\)|#\w+/i)||[])[0],n=z.replace(c,'').match(/-?[\d.]+(?=px)/g);if(c&&n&&!leer(c))sh.push([c,...n.map(Number)])}
+  const g=/^linear-gradient/.test(cs.backgroundImage)&&cs.backgroundImage.match(/(?:rgba?|hsla?|color|oklab|oklch|lab|lch)\([^)]*\)/g),bw=cs.borderTopStyle!='none'?parseFloat(cs.borderTopWidth)||0:0,bg=!leer(cs.backgroundColor);
+  if(bg||g||bw||sh.length)O.push({a:'b',x,y,w,h,r,c:bg?cs.backgroundColor:'',g:g&&g.length>1?g:null,sh:bg||g?sh:[],bw,bc:cs.borderTopColor,o});
+  if(e.matches('.ck')){if(e.checked)O.push({a:'s',x:x+w/2-9,y:y+h/2-9,w:18,h:18,d:'M5 9.3l2.8 2.8 5.4-5.6',z:1,c:cs.getPropertyValue('--on').trim()||'#fff',l:2,o});return}
+  for(const n of e.childNodes)n.nodeType==3?n.data.trim()&&zeile(n,cs,o):n.nodeType==1&&geh(n,o)
+  // Auf weißem Papier bekommen helle Karten eine feine Kante
+  if(weiss&&e.parentElement===s)O.push({a:'b',x,y,w,h,r,c:'',bw:1,bc:'#00000026',o})};
+ let t0=performance.now();for(let i=0;i<K.length;i++){const q=K[i].getBoundingClientRect();box.set(L[i].id,{x:q.left-X,y:q.top-Y,w:q.width,h:q.height});geh(K[i],1);if(performance.now()-t0>40){await new Promise(r=>setTimeout(r));if(!ok())return null;t0=performance.now()}}
+ const cs=getComputedStyle(s),V=k=>cs.getPropertyValue('--'+k).trim(),lw=parseFloat(V('lw'))||2,ld=(V('ld').match(/[\d.]+/g)||[]).map(Number),A=[];
+ for(const a of cur().a){const p=box.get(a.a),q=box.get(a.b);if(!p||!q)continue;const n=curve(p,q).match(/-?[\d.]+(?:e-?\d+)?/g).map(Number);A.push({a:'a',n,x:Math.min(n[0],n[2],n[4])-10,y:Math.min(n[1],n[3],n[5])-10,w:Math.max(n[0],n[2],n[4])-Math.min(n[0],n[2],n[4])+20,h:Math.max(n[1],n[3],n[5])-Math.min(n[1],n[3],n[5])+20,c:V('ln'),l:lw,ld,o:1})}
+ // Außenmaß mit Rand, darüber der Name des Boards
+ const E=[...box.values(),...A.map(a=>({x:Math.min(a.n[0],a.n[4],(a.n[0]+2*a.n[2]+a.n[4])/4),y:Math.min(a.n[1],a.n[5],(a.n[1]+2*a.n[3]+a.n[5])/4),x1:Math.max(a.n[0],a.n[4],(a.n[0]+2*a.n[2]+a.n[4])/4),y1:Math.max(a.n[1],a.n[5],(a.n[1]+2*a.n[3]+a.n[5])/4)}))];
+ let x0=1/0,y0=1/0,x1=-1/0,y1=-1/0;for(const q of E){x0=Math.min(x0,q.x);y0=Math.min(y0,q.y);x1=Math.max(x1,q.x1??q.x+q.w);y1=Math.max(y1,q.y1??q.y+q.h)}
+ const ti=(S.b[cid()].t||'').trim(),gr=Math.min(72,Math.max(26,(x1-x0)/38)),tf=`700 ${gr}px ${cs.fontFamily}`;if(ti){m.font=tf;let t=ti,w=m.measureText(t).width;const mx=Math.max(x1-x0,600);while(w>mx&&t.length>2){t=t.slice(0,-2).trimEnd();w=m.measureText(t+'…').width}if(t!=ti)t+='…';y0-=gr*1.75;O.unshift({a:'t',x:x0,y:y0,w,h:gr*1.3,b:y0+gr,t,f:tf,c:cs.color,o:1});x1=Math.max(x1,x0+w)}
+ const pd=weiss?4:32;return{O:[...A,...O],x:x0-pd,y:y0-pd,w:x1-x0+2*pd,h:y1-y0+2*pd,bg:weiss?'#ffffff':V('bg')||'#ffffff',ink:cs.color,ff:cs.fontFamily,K:[...box.values()]}}
+// Ausschnitt X,Y,W,H mit k Bildpunkten je Einheit an die Stelle ox,oy zeichnen
+function teilMal(c,M,k,X,Y,W,H,ox,oy){const P=new Map,rund=(x,y,w,h,r)=>{c.beginPath();const m=Math.min(w,h)/2;r=r.map(v=>Math.max(0,Math.min(v,m)));c.roundRect&&r.some(Boolean)?c.roundRect(x,y,w,h,r):c.rect(x,y,w,h)};
+ c.save();c.beginPath();c.rect(ox,oy,W*k,H*k);c.clip();c.setTransform(k,0,0,k,ox-X*k,oy-Y*k);c.textBaseline='alphabetic';
+ for(const o of M.O){if(o.x>X+W+40||o.y>Y+H+40||o.x+o.w<X-40||o.y+o.h<Y-40)continue;c.globalAlpha=o.o;
+  if(o.a=='t'){c.font=o.f;c.fillStyle=o.c;c.fillText(o.t,o.x,o.b)}
+  else if(o.a=='b'){for(const[f,sx,sy,b=0,s=0]of[...o.sh||[]].reverse()){c.save();c.fillStyle=f;if(b){c.shadowColor=f;c.shadowBlur=b*k;c.shadowOffsetX=(sx+1e4)*k;c.shadowOffsetY=sy*k;c.fillStyle='#000';rund(o.x-s-1e4,o.y-s,o.w+2*s,o.h+2*s,o.r.map(v=>v+s))}else rund(o.x+sx-s,o.y+sy-s,o.w+2*s,o.h+2*s,o.r.map(v=>v&&v+s));c.fill();c.restore()}
+   if(o.g){const d=(o.w+o.h)/4,mx=o.x+o.w/2,my=o.y+o.h/2,g=c.createLinearGradient(mx-d,my-d,mx+d,my+d);o.g.forEach((f,i)=>g.addColorStop(i/(o.g.length-1),f));c.fillStyle=g}else c.fillStyle=o.c||'transparent';
+   if(o.c||o.g){rund(o.x,o.y,o.w,o.h,o.r);c.fill()}if(o.bw){const b=o.bw/2;c.strokeStyle=o.bc;c.lineWidth=o.bw;rund(o.x+b,o.y+b,o.w-2*b,o.h-2*b,o.r.map(v=>Math.max(0,v-b)));c.stroke()}}
+  else if(o.a=='s'){c.save();c.translate(o.x,o.y);c.scale(o.z,o.z);c.strokeStyle=o.c;c.lineWidth=o.l;c.lineCap=c.lineJoin='round';c.stroke(new Path2D(o.d));c.restore()}
+  else if(o.a=='i'){c.save();if(o.cl){rund(o.cl.x,o.cl.y,o.cl.w,o.cl.h,o.cl.r);c.clip()}rund(o.x,o.y,o.w,o.h,o.r);c.clip();const w=o.e.naturalWidth,h=o.e.naturalHeight,s=Math.max(o.w/w,o.h/h),a=o.w/s,b=o.h/s;c.imageSmoothingQuality='high';c.drawImage(o.e,(w-a)/2,(h-b)/2,a,b,o.x,o.y,o.w,o.h);c.restore()}
+  else{const[x1,y1,mx,my,x2,y2]=o.n,s=7*o.l/10;c.save();c.strokeStyle=o.c;c.lineWidth=o.l;c.lineCap=c.lineJoin='round';c.setLineDash(o.ld);c.beginPath();c.moveTo(x1,y1);c.quadraticCurveTo(mx,my,x2,y2);c.stroke();c.setLineDash([]);c.translate(x2,y2);c.rotate(Math.atan2(y2-my,x2-mx));c.scale(s,s);c.lineWidth=1.8;c.beginPath();c.moveTo(-7,-4);c.lineTo(1,0);c.lineTo(-7,4);c.stroke();c.restore()}}
+ c.restore()}
+// A4 hoch oder quer. Mehrere Seiten: lesbare Größe, und die Schnitte liegen möglichst zwischen den Karten.
+function teilSeiten(M){const inn=q=>{const[a,b]=q?[A4[1],A4[0]]:A4;return[a-2*RAND,b-2*RAND-14]},eine=q=>{const[w,h]=inn(q);return Math.min(w/M.w,h/M.h,.75)},q=eine(1)>eine(0),
+  schnitt=(a,b,len,lo,hi)=>{const C=[a];let p=a;while(b-p>len+.5){const n=p+len*.55,z=p+len,I=M.K.filter(c=>c[lo]<z&&c[lo]+c[hi]>n),T=[z];for(const c of I)for(const v of[c[lo]-7,c[lo]+c[hi]+9])if(v>=n&&v<=z)T.push(v);let best=z,zahl=1e9;for(const v of T){let k=0;for(const c of I)if(c[lo]<v&&c[lo]+c[hi]>v)k++;if(k<zahl||k==zahl&&v>best){zahl=k;best=v}}C.push(p=best)}C.push(b);return C};
+ const viele=q=>{const[w,h]=inn(q);for(let s=.62;;s*=.85){const X=schnitt(M.x,M.x+M.w,w/s,'x','w'),Y=schnitt(M.y,M.y+M.h,h/s,'y','h'),L=[];
+   for(let j=0;j<Y.length-1;j++)for(let i=0;i<X.length-1;i++){const r={x:X[i],y:Y[j],w:X[i+1]-X[i],h:Y[j+1]-Y[j]};if(!i&&!j||M.K.some(c=>c.x<r.x+r.w&&c.x+c.w>r.x&&c.y<r.y+r.h&&c.y+c.h>r.y))L.push(r)}
+   if(L.length<=40||s<.02)return{q,s,L,n:L.length,dpi:200}}};
+ const a=viele(0),b=viele(1),v=b.n<a.n||b.n==a.n&&q?b:a,s=eine(q);if(s>=.62)v.n=1;return{eine:{q,s,n:1,dpi:300,L:[{x:M.x,y:M.y,w:M.w,h:M.h}]},viele:v}}
+function teilBlatt(M,P,s,i){const k=P.dpi/72,[w,h]=P.q?[A4[1],A4[0]]:A4,z=P.s*k;return teilFlaeche(w*k,h*k,'image/jpeg',c=>{c.fillStyle=M.bg;c.fillRect(0,0,w*k+1,h*k+1);teilMal(c,M,z,s.x,s.y,s.w,s.h,P.n>1?RAND*k:(w*k-s.w*z)/2,RAND*k);
+  if(P.n>1){c.font=`500 ${8*k}px ${M.ff}`;c.fillStyle=M.ink;c.globalAlpha=.65;c.textAlign='right';c.fillText(`Seite ${i+1} von ${P.L.length}`,(w-RAND)*k,(h-18)*k)}})}
+// Kleinstes gültiges PDF: je Seite ein JPEG in voller Größe
+async function teilPdf(out,quer,titel){const E=new TextEncoder,T=[],O=[];let n=0;const put=x=>{const b=typeof x=='string'?E.encode(x):x;T.push(b);n+=b.length},obj=(i,t,d)=>{O[i]=n;put(`${i} 0 obj\n${t}\n`);if(d){put('stream\n');put(d);put('\nendstream\n')}put('endobj\n')},[w,h]=quer?[A4[1],A4[0]]:A4,N=out.length;
+ put('%PDF-1.4\n');put(new Uint8Array([37,226,227,207,211,10]));obj(1,'<</Type/Catalog/Pages 2 0 R>>');obj(2,`<</Type/Pages/Count ${N}/Kids[${out.map((_,i)=>4+i*3+' 0 R').join(' ')}]>>`);
+ let hx='FEFF';for(let i=0;i<titel.length;i++)hx+=titel.charCodeAt(i).toString(16).padStart(4,'0');obj(3,`<</Title<${hx}>/Producer(Agel)>>`);
+ for(let i=0;i<N;i++){const a=4+i*3,o=out[i],d=new Uint8Array(await o.b.arrayBuffer()),c=`q ${w} 0 0 ${h} 0 0 cm /B Do Q`;obj(a,`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${w} ${h}]/Resources<</XObject<</B ${a+2} 0 R>>>>/Contents ${a+1} 0 R>>`);obj(a+1,`<</Length ${c.length}>>`,c);obj(a+2,`<</Type/XObject/Subtype/Image/Width ${o.w}/Height ${o.h}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${d.length}>>`,d)}
+ const x=n;put(`xref\n0 ${O.length}\n0000000000 65535 f \n${O.slice(1).map(v=>String(v).padStart(10,0)+' 00000 n \n').join('')}trailer\n<</Size ${O.length}/Root 1 0 R/Info 3 0 R>>\nstartxref\n${x}\n%%EOF\n`);return new Blob(T)}
+async function teilDruck(){const E=tErg;if(!E)return;$('#dr')?.remove();const d=document.createElement('div');d.id='dr';d.innerHTML=`<style>@page{size:A4 ${E.quer?'landscape':'portrait'};margin:0}#dr img{width:${E.quer?297:210}mm;height:${E.quer?209.5:296.5}mm}</style>`+tUrl.map(u=>`<img src="${u}" alt="">`).join('');document.body.append(d);
+ await Promise.all([...d.querySelectorAll('img')].map(i=>i.decode().catch(()=>{})));if(typeof print!='function'){toast('Drucken geht hier nicht. Teile die PDF an deine Drucker-App.');return}print()}
+$('#st').addEventListener('click',async e=>{const w=e.target.closest('[data-tw]'),a=e.target.closest('[data-ta]');
+ if(w){const[k,v]=w.dataset.tw.split(':'),z=k=='h'?+v:v;if((k=='h'?+teilHell():tW[k])==z)return;tW[k]=z;teilBau();return}
+ if(!a||!tErg)return;const f=tErg.f,t=a.dataset.ta;
+ if(t=='teil')try{await navigator.share({files:[f]})}catch(x){if(x.name!='AbortError')toast('Teilen ging hier nicht. Nutze „Speichern“.')}
+ else if(t=='save'){const l=document.createElement('a');l.href=URL.createObjectURL(f);l.download=f.name;l.click();setTimeout(()=>URL.revokeObjectURL(l.href),6e4);toast('Gespeichert: '+f.name)}
+ else teilDruck()});
+for(const b of document.querySelectorAll('.tei'))b.onclick=()=>teilOpen();
+addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!e.altKey&&!e.shiftKey&&e.key.toLowerCase()=='p'&&S.p.length&&!dlg()){e.preventDefault();teilOpen()}});
+
 applyTheme();
 // Ausweg, falls eigenes CSS später doch etwas unbedienbar macht
 if(S.s.css){cssBox('Eigenes CSS ist aktiv',[['Ok',()=>{}],['Ausschalten',()=>{S.s.css='';applyTheme();save()}]]);const h=cpH;setTimeout(()=>h==cpH&&cpH&&(cpH.remove(),cpH=null),7000)}
