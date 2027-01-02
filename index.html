@@ -323,11 +323,21 @@ body.hs:not(.home) #sb{gap:4px}#sb .cd{width:26px;height:26px}#sb button:not(.cd
 #ld.zu{z-index:75;pointer-events:auto;animation:none;background:var(--gp) 0 0/var(--gs) var(--gs) var(--bg)}#ld.zu>*{animation:fi .25s .2s backwards}
 .lz{display:flex;align-items:center;gap:18px}
 @media(prefers-color-scheme:dark){html:not([data-th]) #ld{--bg:#12161f;--dot:#2a3244;color:#e8ecf5}html:not([data-th]) .wl{--pen:#eef1f8;--pf:#1e2533}}
-@media(prefers-reduced-motion:reduce){.wl *{animation:none!important}}
+/* Start der installierten App: Android zeigt zuerst sein Standbild (Farbe aus dem Manifest, Icon als weiße Kachel). Das erste Bild hier sieht
+   genauso aus, dann löst sich die Kachel auf, und der Stift zeichnet. Immer dunkel wie das Standbild, am Ende blendet es ins eigene Thema über. */
+@property --pen{syntax:'<color>';inherits:true;initial-value:#151924}@property --pf{syntax:'<color>';inherits:true;initial-value:#fff}
+@media(display-mode:fullscreen),(display-mode:standalone){
+html #ld.erst{--bg:#12161f;--dot:#2a3244;color:#e8ecf5}#ld.erst::before{content:"";position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px;border-radius:23%;background:#fff;animation:wlk .5s .12s both}
+#ld.erst .wl{position:relative;--t:-1.404s;animation:wlg .55s .12s cubic-bezier(.3,.8,.3,1) both}#ld.erst .wl *{animation-duration:1.8s}
+#ld.erst p{position:absolute;left:0;right:0;top:calc(50% + 84px);text-align:center;animation:fi .3s 3s backwards}
+}
+#ld.raus{opacity:0;transition:opacity .28s}
+@keyframes wlk{to{transform:scale(2.3);opacity:0}}@keyframes wlg{from{transform:scale(.42);--pen:#151924;--pf:#fff}to{transform:none;--pen:#eef1f8;--pf:#1e2533}}
+@media(prefers-reduced-motion:reduce){.wl *,#ld.erst .wl{animation:none!important}#ld.erst::before{display:none}}
 </style></head><body>
 <div id="cv"><div id="wo"><div id="w"></div><div id="gw"></div></div></div>
 <div id="home"></div>
-<div id="ld" class="on zu" role="status"><svg class="wl" viewBox="270 262 500 500" width="120" height="120" aria-hidden="true"><circle class="d" cx="314.5" cy="717" r="22.5"/><path class="b" d="M306 379A360 360 0 0 1 666 724" pathLength="1"/><g class="p" stroke="var(--pen)" stroke-width="16.5"><path d="M401.5 575.5 673.5 303.5A39.3 39.3 0 0 1 729.5 359.5L457.5 631.5 354 680Z" fill="var(--pf)"/><path d="M402 576 457 631M660 318 715 373"/><path d="M354 680 373 640 380 645 390 655 395 661Z" fill="var(--pen)" stroke-width="12"/></g></svg><p>Boards werden geladen …</p></div>
+<div id="ld" class="on zu erst" role="status"><svg class="wl" viewBox="270 262 500 500" width="120" height="120" aria-hidden="true"><circle class="d" cx="314.5" cy="717" r="22.5"/><path class="b" d="M306 379A360 360 0 0 1 666 724" pathLength="1"/><g class="p" stroke="var(--pen)" stroke-width="16.5"><path d="M401.5 575.5 673.5 303.5A39.3 39.3 0 0 1 729.5 359.5L457.5 631.5 354 680Z" fill="var(--pf)"/><path d="M402 576 457 631M660 318 715 373"/><path d="M354 680 373 640 380 645 390 655 395 661Z" fill="var(--pen)" stroke-width="12"/></g></svg><p>Boards werden geladen …</p></div>
 <div class="pn" id="top"><button class="lg" data-u="-1" aria-label="Start" title="Alle Boards"></button><button class="bk" aria-label="Zurück"></button><span id="cr" style="display:flex;align-items:center"></span></div>
 <div class="pn" id="tb"></div>
 <div class="pn" id="sb"></div>
@@ -345,6 +355,12 @@ const ic=(n,s=20)=>`<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="no
 // Ladeanimation. zu: deckt alles ab (App-Start, Backup), sonst liegt sie nur auf dem leeren Board
 const wl=n=>`<svg class="wl" viewBox="270 262 500 500" width="${n}" height="${n}" style="--t:-${performance.now()%2600|0}ms" aria-hidden="true">${WL}</svg>`,WL=$('#ld .wl').innerHTML;
 const ldOff=zu=>{const e=$('#ld');if(zu||!e.classList.contains('zu')){e.className='';e.innerHTML=''}},ldOn=(m,zu)=>{const e=$('#ld');if(!zu&&e.classList.contains('zu'))return;e.innerHTML=wl(zu?120:56)+`<p>${esc(m)}</p>`;e.className=zu?'on zu':'on'};
+// In der installierten App läuft die Startanimation einmal ganz durch, auch wenn die Boards schneller da sind. Antippen überspringt sie.
+// Nur beim echten Öffnen, nicht wenn sich die App für ein Update selbst neu lädt.
+function ldStart(){const e=$('#ld'),app=matchMedia('(display-mode:fullscreen),(display-mode:standalone)').matches;let neu=1;try{neu=!sessionStorage.getItem('whiteboard.an');sessionStorage.setItem('whiteboard.an',1)}catch(x){}
+ const p=e.querySelector('.p'),a=app&&neu&&!(S&&S.s&&!S.s.anim)&&p&&p.getAnimations&&p.getAnimations()[0];if(!a||!e.classList.contains('erst'))return ldOff(1);
+ const weg=()=>{if(!e.classList.contains('erst')||e.classList.contains('raus'))return;e.classList.add('raus');setTimeout(()=>e.classList.contains('raus')&&ldOff(1),300)};
+ e.addEventListener('pointerdown',weg,{once:true});setTimeout(weg,Math.max(0,1900-(+a.currentTime||0)))}
 const uid=()=>Math.random().toString(36).slice(2,9),rnd=(a,b)=>a+Math.random()*(b-a);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 // sel: gewählte Karte, sa: gewählter Pfeil, ms: Mehrfachauswahl (dann sind sel und sa leer)
@@ -561,7 +577,7 @@ addEventListener('storage',e=>{if(e.key==SKEY&&e.newValue){sj=e.newValue;try{Obj
 async function older(){try{const raw=localStorage.getItem(KEY),alt=await T_('readonly',['k'],(o,R)=>R(o('k').get('alt')));if(!raw||raw===alt)return;if(lean){toast('Änderungen aus einer alten Version der App konnten nicht übernommen werden');return}const t=parse(raw);if(!t)return;await picsOut(t);persist();merge(S,parse(alt||'')||{b:{},r:[]},t);ix=null;keep();await drained();await T_('readwrite',['k'],o=>{o('k').put(raw,'alt')});refresh()}catch(e){}}
 
 // Nur ein Tab zugleich zieht um
-const start=()=>(navigator.locks?navigator.locks.request('whiteboard-start',boot):boot()).finally(()=>ldOff(1)).then(ready);
+const start=()=>(navigator.locks?navigator.locks.request('whiteboard-start',boot):boot()).finally(ldStart).then(ready);
 async function boot(){document.body.inert=true;const raw=localStorage.getItem(KEY),old=parse(raw);let neu=0,bad=0;
  const legacy=()=>{if(old){S.b=old.b;S.r=old.r.filter(r=>S.b[r]);for(const B of Object.values(S.b)){const I=new Set;for(const q of B.i){if(I.has(q.id))q.id=uid();I.add(q.id)}B.i.forEach((q,n)=>ZO.set(q,n+1))}}else{const d=seed();S.b=d.b;S.r=d.r;neu=1;if(raw)try{localStorage.setItem(KEY+'.defekt',raw);bad=1}catch(e){}}};
  const used=localStorage.getItem('whiteboard.db');
