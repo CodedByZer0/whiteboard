@@ -1,8 +1,8 @@
-# Agel
+# Hiu
 
 **Early Access.** You can use it already, but I am still building it. Things may change or break, so export a backup of your boards now and then.
 
-Agel is a whiteboard: a free canvas for notes, to-do lists, images, links and arrows. An optional AI assistant talks with you about your ideas and suggests cards and diagrams. Everything lives in one HTML file, with nothing to install.
+Hiu is a whiteboard: a free canvas for notes, to-do lists, images, links and arrows. An optional AI assistant talks with you about your ideas and suggests cards and diagrams. Everything lives in one HTML file, with nothing to install.
 
 ![A board with notes, lists and arrows](screenshot.png)
 
@@ -84,7 +84,7 @@ The app does contact other services in these cases:
 
 ## Kurz auf Deutsch
 
-Agel ist ein Whiteboard: eine freie Fläche für Notizen, Pfeile und Ideen, auf Wunsch mit KI-Assistent, der Vorschläge macht und mit dir spricht. `index.html` herunterladen, im Browser öffnen, loslegen. Agel ist noch im Early Access, ich baue weiter daran.
+Hiu ist ein Whiteboard: eine freie Fläche für Notizen, Pfeile und Ideen, auf Wunsch mit KI-Assistent, der Vorschläge macht und mit dir spricht. `index.html` herunterladen, im Browser öffnen, loslegen. Hiu ist noch im Early Access, ich baue weiter daran.
 
 ## Copyright
 
