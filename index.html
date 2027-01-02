@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Agel – Ideen & Lebensziele</title>
+<title>Hiu – Ideen & Lebensziele</title>
 <!-- Ältere installierte Versionen nehmen ein Update nur an, wenn hier <title>Whiteboard steht. Nicht entfernen. -->
 <meta name="description" content="Freie Fläche für Notizen, Listen, Bilder und Pfeile">
 <!-- Fremder Code läuft nicht: nur das eine Skript unten, keine Skripte aus Karten, Backups oder dem Netz -->
@@ -592,7 +592,7 @@ async function boot(){document.body.inert=true;const raw=localStorage.getItem(KE
   localStorage.setItem('whiteboard.db','1')}
  catch(e){console.error(e);
   // Boards sind da, aber gerade nicht lesbar: nichts Altes oder Leeres anzeigen, das wie Datenverlust aussieht
-  if(used){document.body.inert=false;mem=1;push=()=>{};document.body.classList.add('home');$('#home').innerHTML='<div class="hw"><h1>Boards nicht lesbar</h1><p>Der Browser gibt den Speicher gerade nicht frei. Deine Boards sind nicht gelöscht. Schließe andere Fenster von Agel und lade die Seite neu.</p></div>';return 1}
+  if(used){document.body.inert=false;mem=1;push=()=>{};document.body.classList.add('home');$('#home').innerHTML='<div class="hw"><h1>Boards nicht lesbar</h1><p>Der Browser gibt den Speicher gerade nicht frei. Deine Boards sind nicht gelöscht. Schließe andere Fenster von Hiu und lade die Seite neu.</p></div>';return 1}
   mem=1;SH=new Map;wq=[];S.b={};legacy();await picsOut(S);diff()}
  if(neu)try{localStorage.setItem('whiteboard.seed',snap())}catch(e){}
  const p=(history.state||{}).p;S.p=Array.isArray(p)&&p.every(id=>S.b[id])?p:[];
@@ -735,7 +735,7 @@ function arrows(id){const B=cur(),g=$('#ar');if(!g||!B)return;if(GE.size||GA.len
  g.innerHTML=L.map(a=>{const d=D(a),s=sa==a.id;return`<g data-aid="${a.id}"><path class="hit" d="${d}"/><path class="ln${s?' sl':''}${!S.s.fo?.ls&&dw&&(dw=='all'||dw==a.id)?' dw':''}" d="${d}"${S.s.fo?.ls?'':' pathLength="1"'} marker-end="url(#${s?'ahs':'ah'})"/></g>`}).join('');
  AR=new Map([...g.children].map((e,k)=>(e._a=L[k],[L[k].id,e])));fa=null}
 function crumbs(){const L=[['Start',-1],...S.p.map((id,i)=>[S.b[id].t||'Board',i])];$('#cr').innerHTML=L.map(([t,u])=>u<S.p.length-1?`<button class="cr" data-u="${u}">${esc(t)}</button>`:`<span class="cr cu" data-u="${u}"${u<0?'':' title="Anklicken zum Umbenennen"'}>${esc(t)}</span>`).join('<span class="sp">›</span>');$('.lg').innerHTML=ic('lg',17);$('.bk').innerHTML=ic('back',18);$('.bk').dataset.u=S.p.length-2;
- document.title=(S.p.length?L[L.length-1][0]+' – ':'')+'Agel'}
+ document.title=(S.p.length?L[L.length-1][0]+' – ':'')+'Hiu'}
 const replay=el=>{el.classList.remove('in');void el.offsetWidth;el.classList.add('in')};
 function enter(){unsel();document.body.classList.toggle('home',!S.p.length);crumbs();ldOff();const id=cid(),B=cur();
  // Board liegt noch in der Datenbank: erst laden, dann zeigen
@@ -2027,7 +2027,7 @@ const syLink=()=>/^https?:$/.test(location.protocol)?location.href.split('#')[0]
 const syCan=()=>window.isSecureContext&&window.crypto&&crypto.subtle&&window.CompressionStream;
 async function syNew(token){if(lean)throw new Error(syMany());const old=sy;sy={token,key:b64(crypto.getRandomValues(new Uint8Array(16))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};syM={};syR={};stamp();syDirty=1;
  try{const f=cutUp('stand',await seal(syM)),r=await post(f,'Whiteboard: Geräte-Abgleich (verschlüsselt, nicht löschen)');sy.id=r.j.id;syFiles=Object.keys(f);syR=JSON.parse(J(syM));syCfg();await syKeep();syErr='';await syStart()}catch(e){sy=old;syM=null;if(old)syStart();throw e}}
-async function syJoin(text){if(lean)throw new Error(syMany());const m=text.trim().match(/WB1\.(\w+)\.([\w-]{22})\.([\w-]+)$/);if(!m)throw new Error('Das ist kein gültiger Agel-Code.');
+async function syJoin(text){if(lean)throw new Error(syMany());const m=text.trim().match(/WB1\.(\w+)\.([\w-]{22})\.([\w-]+)$/);if(!m)throw new Error('Das ist kein gültiger Hiu-Code.');
  const old=sy,oldM=syM,n={id:m[1],key:m[2],token:m[3]};
  if(old&&old.id==n.id&&old.key==n.key){old.token=n.token;syCfg();syErr='';syAuth=0;await sync();return}
  if(!confirm('Dieses Gerät mit dem anderen verbinden?\n\nDie Boards beider Geräte werden zusammengeführt. Bei gleichen Karten gilt der Stand des anderen Geräts.\n\nBestätige nur, wenn der Code von deinem eigenen Gerät stammt.'))return;
@@ -2182,7 +2182,7 @@ function teilBlatt(M,P,s,i){const k=P.dpi/72,[w,h]=P.q?[A4[1],A4[0]]:A4,z=P.s*k;
 // Kleinstes gültiges PDF: je Seite ein JPEG in voller Größe
 async function teilPdf(out,quer,titel){const E=new TextEncoder,T=[],O=[];let n=0;const put=x=>{const b=typeof x=='string'?E.encode(x):x;T.push(b);n+=b.length},obj=(i,t,d)=>{O[i]=n;put(`${i} 0 obj\n${t}\n`);if(d){put('stream\n');put(d);put('\nendstream\n')}put('endobj\n')},[w,h]=quer?[A4[1],A4[0]]:A4,N=out.length;
  put('%PDF-1.4\n');put(new Uint8Array([37,226,227,207,211,10]));obj(1,'<</Type/Catalog/Pages 2 0 R>>');obj(2,`<</Type/Pages/Count ${N}/Kids[${out.map((_,i)=>4+i*3+' 0 R').join(' ')}]>>`);
- let hx='FEFF';for(let i=0;i<titel.length;i++)hx+=titel.charCodeAt(i).toString(16).padStart(4,'0');obj(3,`<</Title<${hx}>/Producer(Agel)>>`);
+ let hx='FEFF';for(let i=0;i<titel.length;i++)hx+=titel.charCodeAt(i).toString(16).padStart(4,'0');obj(3,`<</Title<${hx}>/Producer(Hiu)>>`);
  for(let i=0;i<N;i++){const a=4+i*3,o=out[i],d=new Uint8Array(await o.b.arrayBuffer()),c=`q ${w} 0 0 ${h} 0 0 cm /B Do Q`;obj(a,`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${w} ${h}]/Resources<</XObject<</B ${a+2} 0 R>>>>/Contents ${a+1} 0 R>>`);obj(a+1,`<</Length ${c.length}>>`,c);obj(a+2,`<</Type/XObject/Subtype/Image/Width ${o.w}/Height ${o.h}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${d.length}>>`,d)}
  const x=n;put(`xref\n0 ${O.length}\n0000000000 65535 f \n${O.slice(1).map(v=>String(v).padStart(10,0)+' 00000 n \n').join('')}trailer\n<</Size ${O.length}/Root 1 0 R/Info 3 0 R>>\nstartxref\n${x}\n%%EOF\n`);return new Blob(T)}
 async function teilDruck(){const E=tErg;if(!E)return;$('#dr')?.remove();const d=document.createElement('div');d.id='dr';d.innerHTML=`<style>@page{size:A4 ${E.quer?'landscape':'portrait'};margin:0}#dr img{width:${E.quer?297:210}mm;height:${E.quer?209.5:296.5}mm}</style>`+tUrl.map(u=>`<img src="${u}" alt="">`).join('');document.body.append(d);
@@ -2205,7 +2205,7 @@ if(navigator.storage&&navigator.storage.persist&&!/Firefox/.test(navigator.userA
 // Updates: Android und iOS holen eine installierte App oft nur aus dem Hintergrund zurück, ohne sie neu zu laden. Deshalb fragt sie
 // beim Öffnen selbst nach. Neu ist eine Seite, in der das laufende Programm oder die Gestaltung nicht mehr wortgleich vorkommt.
 async function upFind(){const r=await fetch('./',{cache:'no-cache',signal:AbortSignal.timeout(20000)});if(!r.ok||!/html/.test(r.headers.get('content-type')))throw 0;const c=r.clone(),t=await r.text();
- if(!/<title>(Agel|Whiteboard)/.test(t)||!t.trimEnd().endsWith('</html>'))throw 0;// etwa die Anmeldeseite eines WLANs
+ if(!/<title>(Hiu|Agel|Whiteboard)/.test(t)||!t.trimEnd().endsWith('</html>'))throw 0;// etwa die Anmeldeseite eines WLANs
  upd=!(t.includes('>'+SRC.textContent+'</scr'+'ipt>')&&t.includes('<style>'+$('style').textContent+'</style>'));if(upd&&window.caches&&navigator.serviceWorker&&navigator.serviceWorker.controller)for(const k of await caches.keys())if(k.startsWith('whiteboard-'))await(await caches.open(k)).put('./',c.clone());return upd}
 async function upGo(){if(editing())document.activeElement.blur();try{persist();await drained()}catch(e){toast('Erst sichern: Die letzte Änderung ließ sich nicht speichern');return}try{sessionStorage.setItem('whiteboard.up',Date.now())}catch(e){}location.reload()}
 // Von selbst neu laden nur, wenn dabei nichts verloren geht, und höchstens alle 10 Minuten
